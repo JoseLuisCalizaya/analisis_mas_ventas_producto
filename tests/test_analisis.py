@@ -11,14 +11,15 @@ if str(ROOT) not in sys.path:
 
 import pytest
 
-import analisis
 from analisis_amazon import config
+from analisis_amazon.__main__ import main
+from analisis_amazon.datos import cargar_datos
 
 
 @pytest.fixture(scope="module")
 def datos():
-    """DataFrame cargado y normalizado por el propio script."""
-    return analisis.cargar_datos()
+    """DataFrame cargado y normalizado por el paquete."""
+    return cargar_datos()
 
 
 def test_dimensiones_del_dataset(datos):
@@ -58,7 +59,7 @@ def test_generacion_de_artefactos(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "TABLES_DIR", tablas)
     monkeypatch.setattr(config, "FIGURES_DIR", graficos)
 
-    analisis.main()
+    main()
 
     assert (output / "reporte.md").is_file()
     assert len(list(tablas.glob("*.csv"))) == 12

@@ -4,7 +4,7 @@
 
 Proyecto de análisis exploratorio de datos con **pandas** sobre el dataset clásico de **Amazon Top 50 Bestselling Books 2009–2019** de Kaggle.
 
-El script `analisis.py` carga el CSV, valida y limpia los datos, calcula métricas por libro, autor, género y año, genera gráficos y produce un informe en Markdown con las tablas principales.
+El paquete `analisis_amazon` carga el CSV, valida y limpia los datos, calcula métricas por libro, autor, género y año, genera gráficos y produce un informe en Markdown con las tablas principales.
 
 ## Dataset
 
@@ -20,9 +20,17 @@ analisis_mas_ventas_producto/
 ├── .github/
 │   └── workflows/
 │       └── ci.yml              # CI: ejecuta el análisis y los tests en push/PR
+├── analisis_amazon/
+│   ├── __init__.py
+│   ├── __main__.py             # punto de entrada: python3 -m analisis_amazon
+│   ├── config.py               # rutas y constantes del proyecto
+│   ├── datos.py                # carga, limpieza y persistencia
+│   ├── analisis.py             # diagnóstico y cálculos
+│   ├── graficos.py             # visualizaciones
+│   └── reporte.py              # generación del informe Markdown
 ├── data/
 │   └── amazon_bestsellers.csv
-├── output/                     # artefactos generados por analisis.py
+├── output/                     # artefactos generados por python3 -m analisis_amazon
 │   ├── README.md               # índice de tablas y gráficos
 │   ├── reporte.md              # informe principal
 │   ├── tablas/                 # 12 tablas CSV con los resultados
@@ -30,7 +38,6 @@ analisis_mas_ventas_producto/
 ├── tests/
 │   └── test_analisis.py        # pruebas de invariantes
 ├── .gitignore
-├── analisis.py
 ├── LICENSE
 ├── README.md
 └── requirements.txt
@@ -45,10 +52,10 @@ El contenido de `output/` se genera automáticamente a partir de `data/amazon_be
 - `output/graficos/`: 7 gráficos PNG.
 - `output/README.md`: índice estático que describe cada artefacto.
 
-Estos artefactos se versionan deliberadamente para poder consultar el informe y los gráficos directamente desde GitHub. No deben editarse a mano: `reporte.md`, `tablas/` y `graficos/` se sobrescriben al ejecutar `python3 analisis.py`. Para actualizarlos, modifica el script o el CSV de entrada y regenera todo con:
+Estos artefactos se versionan deliberadamente para poder consultar el informe y los gráficos directamente desde GitHub. No deben editarse a mano: `reporte.md`, `tablas/` y `graficos/` se sobrescriben al ejecutar `python3 -m analisis_amazon`. Para actualizarlos, modifica el paquete o el CSV de entrada y regenera todo con:
 
 ```bash
-python3 analisis.py
+python3 -m analisis_amazon
 ```
 
 ## Requisitos y ejecución
@@ -59,7 +66,7 @@ Requiere Python 3.10 o superior (probado con Python 3.14).
 git clone https://github.com/JoseLuisCalizaya/analisis_mas_ventas_producto.git
 cd analisis_mas_ventas_producto
 python3 -m pip install -r requirements.txt
-python3 analisis.py
+python3 -m analisis_amazon
 ```
 
 El comando imprime la ruta del informe y de las carpetas de salida. Para ver el informe puedes abrir `output/reporte.md` o los CSV/PNG generados.

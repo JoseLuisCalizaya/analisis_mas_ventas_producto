@@ -1,6 +1,6 @@
 # Índice de artefactos de `output/`
 
-Este directorio contiene las salidas generadas por `python3 analisis.py` a partir de `data/amazon_bestsellers.csv`. No editar los artefactos a mano: se regeneran en cada ejecución del script (ver «Salidas generadas» en el [README principal](../README.md)).
+Este directorio contiene las salidas generadas por `python3 -m analisis_amazon` a partir de `data/amazon_bestsellers.csv`. No editar los artefactos a mano: se regeneran en cada ejecución del paquete (ver «Salidas generadas» en el [README principal](../README.md)).
 
 - Informe principal: [reporte.md](reporte.md).
 - La numeración de tablas (01–12) y de gráficos (01–07) es independiente; este índice permite relacionarlos con las secciones del informe.
@@ -37,7 +37,7 @@ Este directorio contiene las salidas generadas por `python3 analisis.py` a parti
 ## Regeneración
 
 ```bash
-python3 analisis.py
+python3 -m analisis_amazon
 ```
 
-El script vacía `tablas/` y `graficos/` antes de regenerarlos; no elimina este índice ni `reporte.md`.
+El paquete vacía `tablas/` y `graficos/` antes de regenerarlos; no elimina este índice ni `reporte.md`.

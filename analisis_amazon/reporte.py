@@ -176,7 +176,7 @@ def generar_reporte(
 
 ```bash
 python3 -m pip install -r requirements.txt
-python3 analisis.py
+python3 -m analisis_amazon
 ```
 """
     ruta.write_text(contenido, encoding="utf-8")
