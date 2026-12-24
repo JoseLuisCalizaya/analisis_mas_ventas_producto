@@ -28,8 +28,35 @@ def _limpiar_texto(serie: pd.Series) -> pd.Series:
     )
 
 
+def validar_datos(df: pd.DataFrame) -> None:
+    """Valida reglas de dominio del dataset normalizado; lanza ValueError si falla."""
+    errores: list[str] = []
+
+    nulos = df.isna().sum()
+    if int(nulos.sum()) > 0:
+        detalle = ", ".join(
+            f"{columna}={int(cantidad)}" for columna, cantidad in nulos.items() if cantidad > 0
+        )
+        errores.append(f"hay valores nulos ({detalle})")
+    if not df["valoracion"].dropna().between(1, 5).all():
+        errores.append("valoracion fuera del rango 1–5")
+    if not (df["precio"].dropna() >= 0).all():
+        errores.append("precio negativo")
+    if not (df["resenas"].dropna() > 0).all():
+        errores.append("resenas debe ser mayor que 0")
+    generos_validos = set(config.GENEROS_ES.values())
+    generos_invalidos = sorted(set(df["genero"].dropna()) - generos_validos)
+    if generos_invalidos:
+        errores.append(f"géneros no permitidos: {', '.join(map(str, generos_invalidos))}")
+    if not df["anio"].dropna().between(2009, 2019).all():
+        errores.append("anio fuera del rango 2009–2019")
+
+    if errores:
+        raise ValueError("Datos inválidos: " + "; ".join(errores))
+
+
 def cargar_datos(ruta: Path | None = None) -> pd.DataFrame:
-    """Carga el CSV, renombra columnas, normaliza textos y unifica alias de autores.
+    """Carga el CSV, renombra columnas, normaliza textos, valida y unifica alias.
 
     Si no se indica ``ruta``, usa ``data/amazon_bestsellers.csv``.
     """
@@ -62,7 +89,9 @@ def cargar_datos(ruta: Path | None = None) -> pd.DataFrame:
     df["precio"] = pd.to_numeric(df["precio"], errors="coerce")
     df["anio"] = pd.to_numeric(df["anio"], errors="coerce").astype("Int64")
 
-    return df[columnas_esperadas]
+    resultado = df[columnas_esperadas]
+    validar_datos(resultado)
+    return resultado
 
 
 def guardar_tabla(df: pd.DataFrame, nombre: str, index: bool = False) -> Path:

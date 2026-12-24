@@ -13,7 +13,7 @@ import pytest
 
 from analisis_amazon import config
 from analisis_amazon.__main__ import main
-from analisis_amazon.datos import cargar_datos
+from analisis_amazon.datos import cargar_datos, validar_datos
 
 
 @pytest.fixture(scope="module")
@@ -60,6 +60,33 @@ def test_normalizacion_de_autores_y_titulo(datos):
     titulo = datos.loc[datos["titulo"].str.contains("Marlon Bundo"), "titulo"].iloc[0]
     assert "Children’s Book" in titulo
     assert "\x92" not in titulo
+
+
+def test_validar_datos_rechaza_valores_invalidos(datos):
+    with pytest.raises(ValueError, match="valoracion"):
+        invalido = datos.copy()
+        invalido.loc[0, "valoracion"] = 6.0
+        validar_datos(invalido)
+    with pytest.raises(ValueError, match="precio negativo"):
+        invalido = datos.copy()
+        invalido.loc[0, "precio"] = -1
+        validar_datos(invalido)
+    with pytest.raises(ValueError, match="resenas"):
+        invalido = datos.copy()
+        invalido.loc[0, "resenas"] = 0
+        validar_datos(invalido)
+    with pytest.raises(ValueError, match="géneros"):
+        invalido = datos.copy()
+        invalido.loc[0, "genero"] = "Otro"
+        validar_datos(invalido)
+    with pytest.raises(ValueError, match="anio"):
+        invalido = datos.copy()
+        invalido.loc[0, "anio"] = 2020
+        validar_datos(invalido)
+    with pytest.raises(ValueError, match="nulos"):
+        invalido = datos.copy()
+        invalido.loc[0, "valoracion"] = float("nan")
+        validar_datos(invalido)
 
 
 def test_generacion_de_artefactos(tmp_path, monkeypatch):
