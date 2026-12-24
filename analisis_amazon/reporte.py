@@ -114,6 +114,28 @@ def generar_reporte(
     libros_gratuitos = int(
         resumen.loc[resumen["metrica"] == "Libros gratuitos (precio 0)", "valor"].iloc[0]
     )
+    apariciones_consolidadas = int(
+        resumen.loc[
+            resumen["metrica"] == "Apariciones consolidadas (libro-año)", "valor"
+        ].iloc[0]
+    )
+    libros_unicos_total = int(
+        resumen.loc[
+            resumen["metrica"] == "Libros únicos (título + autor)", "valor"
+        ].iloc[0]
+    )
+    magnitud_correlaciones = max(
+        abs(pearson_precio_rating),
+        abs(spearman_precio_rating),
+        abs(pearson_precio_resenas),
+        abs(spearman_precio_resenas),
+    )
+    if magnitud_correlaciones < 0.3:
+        fuerza_correlaciones = "débiles"
+    elif magnitud_correlaciones < 0.5:
+        fuerza_correlaciones = "moderadas"
+    else:
+        fuerza_correlaciones = "fuertes"
 
     contenido = f"""# Análisis de los libros más vendidos de Amazon (2009–2019)
 
@@ -123,9 +145,10 @@ def generar_reporte(
 - **Archivo:** `data/amazon_bestsellers.csv`.
 - Se cargaron **{len(df)} registros** y **{df.shape[1]} columnas** con `pandas.read_csv`.
 - Hay **{int(df.isna().sum().sum())} valores nulos** y **{int(df.duplicated().sum())} duplicados exactos**.
-- Se detectaron **{pares_duplicados} pares repetidos ({len(duplicados)} filas) por título + autor + año** (mismo libro con distinto precio); se conservaron porque representan ediciones/precios distintos del mismo año. Para los rankings de libros únicos se usa una fila por título + autor.
+- Se detectaron **{pares_duplicados} pares repetidos ({len(duplicados)} filas) por título + autor + año** con distinto precio; se consolidan promediando el precio, lo que deja **{apariciones_consolidadas} apariciones libro-año** (documentadas en `output/tablas/02_duplicados_titulo_autor_anio.csv`).
+- Los rankings de libros usan una fila por título + autor con su última aparición (**{libros_unicos_total} libros únicos**); las métricas de autores, géneros y correlaciones se calculan sobre esas unidades según se indica en cada sección.
 - Se normalizaron espacios y Unicode en títulos/autores, se corrigieron los caracteres de control `U+0085` (dos autores) y `U+0092` (un título) y se unificaron alias de autores.
-- Hay **{int((df['precio'] == 0).sum())} apariciones con precio 0** (**{libros_gratuitos} libros únicos gratuitos**); se informan tanto el precio medio general como el de pago.
+- Hay **{int((df['precio'] == 0).sum())} apariciones con precio 0** (**{libros_gratuitos} libros únicos gratuitos**); se informa el precio medio general y el de pago, ambos sobre libros únicos.
 
 {tabla_markdown(diagnostico_df)}
 
@@ -135,29 +158,31 @@ def generar_reporte(
 
 ## 3. Hallazgos principales
 
-- El libro con más reseñas es **{top_libro['titulo']}** de **{top_libro['autor']}**, con **{resenas_top} reseñas** y valoración **{valoracion_top}**.
-- El autor con más apariciones anuales es **{top_autor['autor']}**, con **{apariciones_top_autor} apariciones** en el top 50.
-- **Ficción** concentra **{int(ficcion['apariciones'])} apariciones ({numero_es(float(ficcion['porcentaje']), 1)}%)** y una valoración media de **{rating_ficcion}**, frente a **No ficción** con {int(no_ficcion['apariciones'])} apariciones y valoración media {rating_no_ficcion}.
-- **No ficción** tiene un precio medio más alto (**${precio_no_ficcion}**) que **Ficción** (${precio_ficcion}).
-- El año con mayor precio medio es **{int(anio_max_precio['anio'])}** (${precio_max_anio}) y el de menor precio medio **{int(anio_min_precio['anio'])}** (${precio_min_anio}).
+- El libro con más reseñas es **{top_libro['titulo']}** de **{top_libro['autor']}**, con **{resenas_top} reseñas** y valoración **{valoracion_top}** (libro único, última aparición).
+- El autor con más apariciones anuales es **{top_autor['autor']}**, con **{apariciones_top_autor} apariciones libro-año** en el top 50.
+- **Ficción** concentra **{int(ficcion['apariciones'])} apariciones ({numero_es(float(ficcion['porcentaje']), 1)} %)** y una valoración media de **{rating_ficcion}**; **No ficción** suma **{int(no_ficcion['apariciones'])} apariciones** con valoración media **{rating_no_ficcion}** (valoración sobre libros únicos).
+- Precio medio sobre libros únicos: **No ficción ${precio_no_ficcion}** y **Ficción ${precio_ficcion}**.
+- En la serie anual, el año con mayor precio medio es **{int(anio_max_precio['anio'])}** (${precio_max_anio}) y el de menor precio medio **{int(anio_min_precio['anio'])}** (${precio_min_anio}).
 - La valoración media más alta se registra en **{int(anio_max_rating['anio'])}** ({rating_max_anio}).
-- Las correlaciones sobre libros únicos son débiles: precio–valoración Pearson **r = {r_precio_rating}** y Spearman **ρ = {rho_precio_rating}**; precio–reseñas Pearson **r = {r_precio_resenas}** y Spearman **ρ = {rho_precio_resenas}**; no se puede afirmar causalidad.
+- Las correlaciones sobre libros únicos son {fuerza_correlaciones}: precio–valoración Pearson **r = {r_precio_rating}** y Spearman **ρ = {rho_precio_rating}**; precio–reseñas Pearson **r = {r_precio_resenas}** y Spearman **ρ = {rho_precio_resenas}**; no se puede afirmar causalidad.
 
-## 4. Top libros por reseñas
+## 4. Top libros por reseñas (libros únicos, última aparición)
 
 {tabla_markdown(tablas['top_libros_resenas'])}
 
-## 5. Top libros mejor valorados (mínimo {min_resenas_top} reseñas)
+## 5. Top libros mejor valorados (libros únicos, mínimo {min_resenas_top} reseñas)
 
 {tabla_markdown(tablas['top_libros_valoracion'])}
 
 ## 6. Autores destacados
 
-### Por apariciones en el ranking
+### Por apariciones en el ranking (apariciones consolidadas libro-año)
 
 {tabla_markdown(tablas['autores_apariciones'])}
 
-### Por reseñas acumuladas
+### Por reseñas acumuladas (libros únicos, última aparición)
+
+`apariciones` cuenta libro-año; `libros_unicos`, títulos distintos del autor; `resenas_totales`, la suma de las reseñas de la última aparición de cada libro; `valoracion_media`, la media sobre libros únicos.
 
 {tabla_markdown(tablas['autores_resenas'])}
 
@@ -198,9 +223,11 @@ Correlaciones de Pearson y Spearman calculadas sobre libros únicos (última apa
     contenido += """## 11. Limitaciones
 
 - Los datos representan el top 50 anual de Amazon, no unidades de venta reales.
-- Un libro puede aparecer varios años; se distingue entre apariciones y libros únicos.
+- Un libro puede aparecer varios años; las apariciones se consolidan por libro-año y las métricas de libros usan la última aparición.
+- Las reseñas son contadores acumulados por libro; no se suman entre años, por lo que los totales usan la última aparición de cada libro único.
+- Los 3 pares repetidos por título + autor + año con distinto precio se consolidan promediando el precio.
 - Los precios son históricos (2009–2019) y pueden incluir libros gratuitos.
-- Las valoraciones son altas y poco dispersas; la relación con el precio es débil y no causal.
+- Las valoraciones son altas y poco dispersas; las correlaciones son débiles y no implican causalidad.
 
 ## 12. Cómo reproducir
 

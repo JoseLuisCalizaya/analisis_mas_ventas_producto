@@ -6,9 +6,10 @@
 - **Archivo:** `data/amazon_bestsellers.csv`.
 - Se cargaron **550 registros** y **7 columnas** con `pandas.read_csv`.
 - Hay **0 valores nulos** y **0 duplicados exactos**.
-- Se detectaron **3 pares repetidos (6 filas) por título + autor + año** (mismo libro con distinto precio); se conservaron porque representan ediciones/precios distintos del mismo año. Para los rankings de libros únicos se usa una fila por título + autor.
+- Se detectaron **3 pares repetidos (6 filas) por título + autor + año** con distinto precio; se consolidan promediando el precio, lo que deja **547 apariciones libro-año** (documentadas en `output/tablas/02_duplicados_titulo_autor_anio.csv`).
+- Los rankings de libros usan una fila por título + autor con su última aparición (**351 libros únicos**); las métricas de autores, géneros y correlaciones se calculan sobre esas unidades según se indica en cada sección.
 - Se normalizaron espacios y Unicode en títulos/autores, se corrigieron los caracteres de control `U+0085` (dos autores) y `U+0092` (un título) y se unificaron alias de autores.
-- Hay **12 apariciones con precio 0** (**8 libros únicos gratuitos**); se informan tanto el precio medio general como el de pago.
+- Hay **12 apariciones con precio 0** (**8 libros únicos gratuitos**); se informa el precio medio general y el de pago, ambos sobre libros únicos.
 
 | metrica | valor |
 | --- | --- |
@@ -53,15 +54,15 @@
 
 ## 3. Hallazgos principales
 
-- El libro con más reseñas es **Where the Crawdads Sing** de **Delia Owens**, con **87.841 reseñas** y valoración **4,80**.
-- El autor con más apariciones anuales es **Jeff Kinney**, con **12 apariciones** en el top 50.
-- **Ficción** concentra **238 apariciones (43,5%)** y una valoración media de **4,62**, frente a **No ficción** con 309 apariciones y valoración media 4,60.
-- **No ficción** tiene un precio medio más alto (**$13,71**) que **Ficción** ($12,12).
-- El año con mayor precio medio es **2009** ($15,40) y el de menor precio medio **2019** ($10,08).
+- El libro con más reseñas es **Where the Crawdads Sing** de **Delia Owens**, con **87.841 reseñas** y valoración **4,80** (libro único, última aparición).
+- El autor con más apariciones anuales es **Jeff Kinney**, con **12 apariciones libro-año** en el top 50.
+- **Ficción** concentra **238 apariciones (43,5 %)** y una valoración media de **4,62**; **No ficción** suma **309 apariciones** con valoración media **4,60** (valoración sobre libros únicos).
+- Precio medio sobre libros únicos: **No ficción $13,71** y **Ficción $12,12**.
+- En la serie anual, el año con mayor precio medio es **2009** ($15,40) y el de menor precio medio **2019** ($10,08).
 - La valoración media más alta se registra en **2019** (4,74).
 - Las correlaciones sobre libros únicos son débiles: precio–valoración Pearson **r = -0,03** y Spearman **ρ = -0,09**; precio–reseñas Pearson **r = -0,04** y Spearman **ρ = -0,06**; no se puede afirmar causalidad.
 
-## 4. Top libros por reseñas
+## 4. Top libros por reseñas (libros únicos, última aparición)
 
 | titulo | autor | valoracion | resenas | precio | anio | genero |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -76,7 +77,7 @@
 | All the Light We Cannot See | Anthony Doerr | 4,60 | 36.348 | 14,00 | 2015 | Ficción |
 | The Alchemist | Paulo Coelho | 4,70 | 35.799 | 39,00 | 2014 | Ficción |
 
-## 5. Top libros mejor valorados (mínimo 10 000 reseñas)
+## 5. Top libros mejor valorados (libros únicos, mínimo 10 000 reseñas)
 
 | titulo | autor | valoracion | resenas | precio | anio | genero |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -93,7 +94,7 @@
 
 ## 6. Autores destacados
 
-### Por apariciones en el ranking
+### Por apariciones en el ranking (apariciones consolidadas libro-año)
 
 | autor | apariciones |
 | --- | --- |
@@ -108,7 +109,9 @@
 | Rob Elliott | 8 |
 | Bill O'Reilly | 7 |
 
-### Por reseñas acumuladas
+### Por reseñas acumuladas (libros únicos, última aparición)
+
+`apariciones` cuenta libro-año; `libros_unicos`, títulos distintos del autor; `resenas_totales`, la suma de las reseñas de la última aparición de cada libro; `valoracion_media`, la media sobre libros únicos.
 
 | autor | apariciones | libros_unicos | resenas_totales | valoracion_media |
 | --- | --- | --- | --- | --- |
@@ -196,9 +199,11 @@ Correlaciones de Pearson y Spearman calculadas sobre libros únicos (última apa
 ## 11. Limitaciones
 
 - Los datos representan el top 50 anual de Amazon, no unidades de venta reales.
-- Un libro puede aparecer varios años; se distingue entre apariciones y libros únicos.
+- Un libro puede aparecer varios años; las apariciones se consolidan por libro-año y las métricas de libros usan la última aparición.
+- Las reseñas son contadores acumulados por libro; no se suman entre años, por lo que los totales usan la última aparición de cada libro único.
+- Los 3 pares repetidos por título + autor + año con distinto precio se consolidan promediando el precio.
 - Los precios son históricos (2009–2019) y pueden incluir libros gratuitos.
-- Las valoraciones son altas y poco dispersas; la relación con el precio es débil y no causal.
+- Las valoraciones son altas y poco dispersas; las correlaciones son débiles y no implican causalidad.
 
 ## 12. Cómo reproducir
 
