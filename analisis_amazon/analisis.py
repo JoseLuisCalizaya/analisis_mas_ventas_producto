@@ -238,13 +238,12 @@ def calcular_analisis(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
     )
 
     por_anio = (
-        df.groupby("anio", as_index=False)
+        apariciones.groupby("anio", as_index=False)
         .agg(
             apariciones=("titulo", "size"),
-            libros_unicos=("titulo", "nunique"),
             valoracion_media=("valoracion", "mean"),
-            resenas_promedio=("resenas", "mean"),
-            resenas_totales=("resenas", "sum"),
+            resenas_promedio_anio=("resenas", "mean"),
+            resenas_totales_anio=("resenas", "sum"),
             precio_medio=("precio", "mean"),
             precio_mediano=("precio", "median"),
         )
@@ -252,7 +251,7 @@ def calcular_analisis(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
         .round(
             {
                 "valoracion_media": 2,
-                "resenas_promedio": 2,
+                "resenas_promedio_anio": 2,
                 "precio_medio": 2,
                 "precio_mediano": 2,
             }
@@ -260,7 +259,7 @@ def calcular_analisis(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
         .reset_index(drop=True)
     )
 
-    genero_por_anio = pd.crosstab(df["anio"], df["genero"]).reset_index()
+    genero_por_anio = pd.crosstab(apariciones["anio"], apariciones["genero"]).reset_index()
 
     correlaciones = df[["valoracion", "resenas", "precio", "anio"]].corr().round(3)
 

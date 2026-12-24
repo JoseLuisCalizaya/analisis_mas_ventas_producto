@@ -246,6 +246,33 @@ def test_por_genero(datos):
     assert genero["resenas_totales"].sum() == 3_435_089
 
 
+def test_por_anio_y_genero_por_anio(datos):
+    tablas = calcular_analisis(datos)
+    por_anio = tablas["por_anio"]
+    assert list(por_anio.columns) == [
+        "anio",
+        "apariciones",
+        "valoracion_media",
+        "resenas_promedio_anio",
+        "resenas_totales_anio",
+        "precio_medio",
+        "precio_mediano",
+    ]
+    assert len(por_anio) == 11
+    assert por_anio["apariciones"].sum() == 547
+    valores = por_anio.set_index("anio")
+    assert valores.loc[2011, "apariciones"] == 49
+    assert valores.loc[2014, "apariciones"] == 48
+    assert valores.drop(index=[2011, 2014])["apariciones"].eq(50).all()
+
+    genero_por_anio = tablas["genero_por_anio"]
+    assert list(genero_por_anio.columns) == ["anio", "Ficción", "No ficción"]
+    assert genero_por_anio["Ficción"].sum() == 238
+    assert genero_por_anio["No ficción"].sum() == 309
+    fila_2014 = genero_por_anio.set_index("anio").loc[2014]
+    assert fila_2014["Ficción"] + fila_2014["No ficción"] == 48
+
+
 def test_validar_datos_rechaza_valores_invalidos(datos):
     with pytest.raises(ValueError, match="valoracion"):
         invalido = datos.copy()

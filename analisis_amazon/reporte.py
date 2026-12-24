@@ -149,6 +149,8 @@ Las apariciones y su porcentaje se calculan sobre apariciones consolidadas (libr
 
 ## 8. Evolución por año
 
+Cada fila corresponde a las apariciones consolidadas (libro-año) de ese año; las reseñas son el valor registrado en ese año (no acumulado entre años).
+
 {tabla_markdown(tablas['por_anio'])}
 
 ## 9. Correlaciones
