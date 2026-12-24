@@ -349,16 +349,16 @@ def test_correlaciones(datos):
         assert fila.spearman == pytest.approx(
             esperado_spearman.loc[fila.variable_1, fila.variable_2]
         )
-        assert fila.p_pearson == pytest.approx(float(pearson.pvalue))
-        assert fila.p_spearman == pytest.approx(float(spearman.pvalue))
+        assert fila.p_pearson == pytest.approx(float(f"{pearson.pvalue:.6g}"))
+        assert fila.p_spearman == pytest.approx(float(f"{spearman.pvalue:.6g}"))
     por_par = correlaciones.set_index(["variable_1", "variable_2"])
     assert por_par.loc[("valoracion", "precio"), "pearson"] == pytest.approx(-0.026)
     assert por_par.loc[("valoracion", "precio"), "spearman"] == pytest.approx(-0.087)
     assert por_par.loc[("valoracion", "precio"), "p_pearson"] == pytest.approx(
-        0.632716, abs=1e-5
+        0.632716, abs=1e-9
     )
     assert por_par.loc[("valoracion", "precio"), "p_spearman"] == pytest.approx(
-        0.101763, abs=1e-5
+        0.101763, abs=1e-9
     )
     assert por_par.loc[("resenas", "anio"), "spearman"] == pytest.approx(0.478)
     assert por_par.loc[("resenas", "anio"), "p_spearman"] < 0.0001

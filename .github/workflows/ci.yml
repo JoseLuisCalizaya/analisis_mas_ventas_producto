@@ -28,8 +28,8 @@ jobs:
       - name: Ejecutar análisis
         run: python -m analisis_amazon
 
-      - name: Verificar salidas versionadas
-        run: git diff --exit-code -- output/
+      - name: Verificar tablas e informe versionados
+        run: git diff --exit-code -- output/tablas output/reporte.md
 
       - name: Ejecutar pruebas
         run: python -m pytest

@@ -342,8 +342,8 @@ def _calcular_correlaciones(libros_unicos: pd.DataFrame) -> pd.DataFrame:
                     "variable_2": variable_2,
                     "pearson": round(float(pearson.statistic), 3),
                     "spearman": round(float(spearman.statistic), 3),
-                    "p_pearson": float(pearson.pvalue),
-                    "p_spearman": float(spearman.pvalue),
+                    "p_pearson": float(f"{pearson.pvalue:.6g}"),
+                    "p_spearman": float(f"{spearman.pvalue:.6g}"),
                 }
             )
     return pd.DataFrame(filas_correlacion)
