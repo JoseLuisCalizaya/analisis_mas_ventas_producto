@@ -7,7 +7,7 @@
 - Se cargaron **550 registros** y **7 columnas** con `pandas.read_csv`.
 - Hay **0 valores nulos** y **0 duplicados exactos**.
 - Se detectaron **3 pares repetidos (6 filas) por título + autor + año** (mismo libro con distinto precio); se conservaron porque representan ediciones/precios distintos del mismo año. Para los rankings de libros únicos se usa una fila por título + autor.
-- Se normalizaron espacios en títulos/autores y se corrigió el carácter `U+0085` presente en dos nombres de autor del CSV original.
+- Se normalizaron espacios y Unicode en títulos/autores, se corrigieron los caracteres de control `U+0085` (dos autores) y `U+0092` (un título) y se unificaron alias de autores.
 - Hay **12 libros con precio 0**; se informan tanto el precio medio general como el de pago.
 
 | metrica | valor |
@@ -17,7 +17,7 @@
 | Años | 11 |
 | Rango de años | 2009–2019 |
 | Libros únicos (título + autor) | 351 |
-| Autores únicos | 248 |
+| Autores únicos | 246 |
 | Géneros | Ficción, No ficción |
 | Valores nulos | 0 |
 | Duplicados exactos | 0 |
@@ -37,7 +37,7 @@
 | Registros (apariciones anuales en el top 50) | 550 |
 | Años analizados | 2009–2019 |
 | Libros únicos (título + autor) | 351 |
-| Autores únicos | 248 |
+| Autores únicos | 246 |
 | Valoración media | 4,62 |
 | Valoración mediana | 4,70 |
 | Reseñas totales | 6.574.305 |
@@ -83,7 +83,7 @@
 | The Very Hungry Caterpillar | Eric Carle | 4,90 | 19.546 | 5 | 2013 | Ficción |
 | Brown Bear, Brown Bear, What Do You See? | Bill Martin Jr. | 4,90 | 14.344 | 5 | 2017 | Ficción |
 | Dog Man: Fetch-22: From the Creator of Captain Underpants (Dog Man #8) | Dav Pilkey | 4,90 | 12.619 | 8 | 2019 | Ficción |
-| Last Week Tonight with John Oliver Presents A Day in the Life of Marlon Bundo (Better Bundo Book, LGBT Childrens Book) | Jill Twiss | 4,90 | 11.881 | 13 | 2018 | Ficción |
+| Last Week Tonight with John Oliver Presents A Day in the Life of Marlon Bundo (Better Bundo Book, LGBT Children’s Book) | Jill Twiss | 4,90 | 11.881 | 13 | 2018 | Ficción |
 | Harry Potter and the Sorcerer's Stone: The Illustrated Edition (Harry Potter, Book 1) | J.K. Rowling | 4,90 | 10.052 | 22 | 2016 | Ficción |
 | Where the Crawdads Sing | Delia Owens | 4,80 | 87.841 | 15 | 2019 | Ficción |
 | Becoming | Michelle Obama | 4,80 | 61.133 | 11 | 2018 | No ficción |
@@ -96,14 +96,14 @@
 | --- | --- |
 | Jeff Kinney | 12 |
 | Suzanne Collins | 11 |
-| Gary Chapman | 11 |
 | Rick Riordan | 11 |
+| Gary Chapman | 11 |
 | American Psychological Association | 10 |
 | Dr. Seuss | 9 |
 | Gallup | 9 |
+| J.K. Rowling | 8 |
 | Rob Elliott | 8 |
-| Bill O'Reilly | 7 |
-| Eric Carle | 7 |
+| Stephenie Meyer | 7 |
 
 ### Por reseñas acumuladas
 

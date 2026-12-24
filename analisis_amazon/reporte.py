@@ -100,7 +100,7 @@ def generar_reporte(
 - Se cargaron **{len(df)} registros** y **{df.shape[1]} columnas** con `pandas.read_csv`.
 - Hay **{int(df.isna().sum().sum())} valores nulos** y **{int(df.duplicated().sum())} duplicados exactos**.
 - Se detectaron **{pares_duplicados} pares repetidos ({len(duplicados)} filas) por título + autor + año** (mismo libro con distinto precio); se conservaron porque representan ediciones/precios distintos del mismo año. Para los rankings de libros únicos se usa una fila por título + autor.
-- Se normalizaron espacios en títulos/autores y se corrigió el carácter `U+0085` presente en dos nombres de autor del CSV original.
+- Se normalizaron espacios y Unicode en títulos/autores, se corrigieron los caracteres de control `U+0085` (dos autores) y `U+0092` (un título) y se unificaron alias de autores.
 - Hay **{int((df['precio'] == 0).sum())} libros con precio 0**; se informan tanto el precio medio general como el de pago.
 
 {tabla_markdown(diagnostico_df)}

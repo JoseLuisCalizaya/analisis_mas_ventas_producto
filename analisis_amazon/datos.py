@@ -9,9 +9,27 @@ import pandas as pd
 
 from analisis_amazon import config
 
+ALIAS_AUTORES = {
+    "J. K. Rowling": "J.K. Rowling",
+    "George R.R. Martin": "George R. R. Martin",
+}
+
+
+def _limpiar_texto(serie: pd.Series) -> pd.Series:
+    """Normaliza Unicode, corrige caracteres de control y colapsa espacios."""
+    return (
+        serie.astype(str)
+        .str.normalize("NFKC")
+        # U+0085 (dos autores) y U+0092 (un título) son artefactos del CSV original.
+        .str.replace("\x85", "…", regex=False)
+        .str.replace("\x92", "’", regex=False)
+        .str.replace(r"\s+", " ", regex=True)
+        .str.strip()
+    )
+
 
 def cargar_datos(ruta: Path | None = None) -> pd.DataFrame:
-    """Carga el CSV, renombra columnas y normaliza textos básicos.
+    """Carga el CSV, renombra columnas, normaliza textos y unifica alias de autores.
 
     Si no se indica ``ruta``, usa ``data/amazon_bestsellers.csv``.
     """
@@ -30,18 +48,8 @@ def cargar_datos(ruta: Path | None = None) -> pd.DataFrame:
     if faltantes:
         raise ValueError(f"Faltan columnas en el CSV: {', '.join(faltantes)}")
 
-    # El dataset original trae el carácter de control U+0085 en dos autores
-    # (artefacto de codificación); se sustituye por puntos suspensivos.
-    df["autor"] = (
-        df["autor"]
-        .astype(str)
-        .str.replace("\x85", "…", regex=False)
-        .str.replace(r"\s+", " ", regex=True)
-        .str.strip()
-    )
-    df["titulo"] = (
-        df["titulo"].astype(str).str.replace(r"\s+", " ", regex=True).str.strip()
-    )
+    df["autor"] = _limpiar_texto(df["autor"]).replace(ALIAS_AUTORES)
+    df["titulo"] = _limpiar_texto(df["titulo"])
     df["genero"] = (
         df["genero"]
         .astype(str)

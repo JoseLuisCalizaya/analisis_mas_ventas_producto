@@ -47,7 +47,19 @@ def test_libros_unicos(datos):
 
 
 def test_autores_unicos(datos):
-    assert datos["autor"].nunique() == 248
+    assert datos["autor"].nunique() == 246
+
+
+def test_normalizacion_de_autores_y_titulo(datos):
+    autores = set(datos["autor"])
+    assert "J.K. Rowling" in autores
+    assert "J. K. Rowling" not in autores
+    assert "George R. R. Martin" in autores
+    assert "George R.R. Martin" not in autores
+    assert (datos["autor"] == "J.K. Rowling").sum() == 8
+    titulo = datos.loc[datos["titulo"].str.contains("Marlon Bundo"), "titulo"].iloc[0]
+    assert "Children’s Book" in titulo
+    assert "\x92" not in titulo
 
 
 def test_generacion_de_artefactos(tmp_path, monkeypatch):
