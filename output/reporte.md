@@ -1,0 +1,197 @@
+# Análisis de los libros más vendidos de Amazon (2009–2019)
+
+## 1. Carga y diagnóstico
+
+- **Fuente:** Amazon Top 50 Bestselling Books 2009–2019 (Kaggle).
+- **Archivo:** `data/amazon_bestsellers.csv`.
+- Se cargaron **550 registros** y **7 columnas** con `pandas.read_csv`.
+- Hay **0 valores nulos** y **0 duplicados exactos**.
+- Se detectaron **3 pares repetidos (6 filas) por título + autor + año** (mismo libro con distinto precio); se conservaron porque representan ediciones/precios distintos del mismo año. Para los rankings de libros únicos se usa una fila por título + autor.
+- Se normalizaron espacios en títulos/autores y se corrigió el carácter `U+0085` presente en dos nombres de autor del CSV original.
+- Hay **12 libros con precio 0**; se informan tanto el precio medio general como el de pago.
+
+| metrica | valor |
+| --- | --- |
+| Filas | 550 |
+| Columnas | 7 |
+| Años | 11 |
+| Rango de años | 2009–2019 |
+| Libros únicos (título + autor) | 351 |
+| Autores únicos | 248 |
+| Géneros | Ficción, No ficción |
+| Valores nulos | 0 |
+| Duplicados exactos | 0 |
+| Repetidos título + autor + año | 6 |
+| Libros con precio 0 | 12 |
+| Valoración mínima | 3,30 |
+| Valoración máxima | 4,90 |
+| Precio mínimo | 0 |
+| Precio máximo | 105 |
+| Reseñas mínimas | 37 |
+| Reseñas máximas | 87.841 |
+
+## 2. Resumen general
+
+| metrica | valor |
+| --- | --- |
+| Registros (apariciones anuales en el top 50) | 550 |
+| Años analizados | 2009–2019 |
+| Libros únicos (título + autor) | 351 |
+| Autores únicos | 248 |
+| Valoración media | 4,62 |
+| Valoración mediana | 4,70 |
+| Reseñas totales | 6.574.305 |
+| Reseñas promedio | 11.953,28 |
+| Reseñas medianas | 8.580,00 |
+| Precio medio | 13,10 |
+| Precio mediano | 11,00 |
+| Precio medio (sin libros gratuitos) | 13,39 |
+| Libros con precio 0 | 12 |
+
+## 3. Hallazgos principales
+
+- El libro con más reseñas es **Where the Crawdads Sing** de **Delia Owens**, con **87.841 reseñas** y valoración **4,80**.
+- El autor con más apariciones anuales es **Jeff Kinney**, con **12 apariciones** en el top 50.
+- **Ficción** concentra **240 apariciones (43,6%)** y una valoración media de **4,65**, frente a **No ficción** con 310 apariciones y valoración media 4,60.
+- **No ficción** tiene un precio medio más alto (**$14,84**) que **Ficción** ($10,85).
+- El año con mayor precio medio es **2009** ($15,40) y el de menor precio medio **2019** ($10,08).
+- La valoración media más alta se registra en **2019** (4,74).
+- Las correlaciones son débiles: precio–valoración **r = -0,13** y precio–reseñas **r = -0,11**; no se puede afirmar causalidad.
+
+## 4. Top libros por reseñas
+
+| titulo | autor | valoracion | resenas | precio | anio | genero |
+| --- | --- | --- | --- | --- | --- | --- |
+| Where the Crawdads Sing | Delia Owens | 4,80 | 87.841 | 15 | 2019 | Ficción |
+| The Girl on the Train | Paula Hawkins | 4,10 | 79.446 | 18 | 2015 | Ficción |
+| Becoming | Michelle Obama | 4,80 | 61.133 | 11 | 2018 | No ficción |
+| Gone Girl | Gillian Flynn | 4,00 | 57.271 | 10 | 2012 | Ficción |
+| The Fault in Our Stars | John Green | 4,70 | 50.482 | 13 | 2012 | Ficción |
+| The Nightingale: A Novel | Kristin Hannah | 4,80 | 49.288 | 11 | 2015 | Ficción |
+| Fifty Shades of Grey: Book One of the Fifty Shades Trilogy (Fifty Shades of Grey Series) | E L James | 3,80 | 47.265 | 14 | 2012 | Ficción |
+| The Martian | Andy Weir | 4,70 | 39.459 | 9 | 2015 | Ficción |
+| All the Light We Cannot See | Anthony Doerr | 4,60 | 36.348 | 14 | 2014 | Ficción |
+| The Alchemist | Paulo Coelho | 4,70 | 35.799 | 39 | 2014 | Ficción |
+
+## 5. Top libros mejor valorados (mínimo 10 000 reseñas)
+
+| titulo | autor | valoracion | resenas | precio | anio | genero |
+| --- | --- | --- | --- | --- | --- | --- |
+| Oh, the Places You'll Go! | Dr. Seuss | 4,90 | 21.834 | 8 | 2012 | Ficción |
+| Harry Potter and the Chamber of Secrets: The Illustrated Edition (Harry Potter, Book 2) | J.K. Rowling | 4,90 | 19.622 | 30 | 2016 | Ficción |
+| Jesus Calling: Enjoying Peace in His Presence (with Scripture References) | Sarah Young | 4,90 | 19.576 | 8 | 2011 | No ficción |
+| The Very Hungry Caterpillar | Eric Carle | 4,90 | 19.546 | 5 | 2013 | Ficción |
+| Brown Bear, Brown Bear, What Do You See? | Bill Martin Jr. | 4,90 | 14.344 | 5 | 2017 | Ficción |
+| Dog Man: Fetch-22: From the Creator of Captain Underpants (Dog Man #8) | Dav Pilkey | 4,90 | 12.619 | 8 | 2019 | Ficción |
+| Last Week Tonight with John Oliver Presents A Day in the Life of Marlon Bundo (Better Bundo Book, LGBT Childrens Book) | Jill Twiss | 4,90 | 11.881 | 13 | 2018 | Ficción |
+| Harry Potter and the Sorcerer's Stone: The Illustrated Edition (Harry Potter, Book 1) | J.K. Rowling | 4,90 | 10.052 | 22 | 2016 | Ficción |
+| Where the Crawdads Sing | Delia Owens | 4,80 | 87.841 | 15 | 2019 | Ficción |
+| Becoming | Michelle Obama | 4,80 | 61.133 | 11 | 2018 | No ficción |
+
+## 6. Autores destacados
+
+### Por apariciones en el ranking
+
+| autor | apariciones |
+| --- | --- |
+| Jeff Kinney | 12 |
+| Suzanne Collins | 11 |
+| Gary Chapman | 11 |
+| Rick Riordan | 11 |
+| American Psychological Association | 10 |
+| Dr. Seuss | 9 |
+| Gallup | 9 |
+| Rob Elliott | 8 |
+| Bill O'Reilly | 7 |
+| Eric Carle | 7 |
+
+### Por reseñas acumuladas
+
+| autor | apariciones | libros_unicos | resenas_totales | valoracion_media |
+| --- | --- | --- | --- | --- |
+| Suzanne Collins | 11 | 5 | 278.329 | 4,66 |
+| John Green | 5 | 2 | 210.419 | 4,66 |
+| E L James | 6 | 5 | 178.011 | 4,23 |
+| Dr. Seuss | 9 | 2 | 176.545 | 4,88 |
+| Gillian Flynn | 3 | 1 | 171.813 | 4,00 |
+| Paula Hawkins | 2 | 1 | 158.892 | 4,10 |
+| Laura Hillenbrand | 5 | 1 | 148.365 | 4,80 |
+| Harper Lee | 6 | 2 | 146.152 | 4,60 |
+| Gary Chapman | 11 | 3 | 145.958 | 4,74 |
+| Don Miguel Ruiz | 6 | 1 | 139.848 | 4,70 |
+
+## 7. Comparativa por género
+
+| genero | porcentaje | apariciones | libros_unicos | valoracion_media | valoracion_mediana | resenas_promedio | resenas_totales | precio_medio | precio_mediano |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| No ficción | 56,4 | 310 | 191 | 4,60 | 4,60 | 9.065,15 | 2.810.195 | 14,84 | 12,00 |
+| Ficción | 43,6 | 240 | 160 | 4,65 | 4,70 | 15.683,79 | 3.764.110 | 10,85 | 9,00 |
+
+## 8. Evolución por año
+
+| anio | apariciones | libros_unicos | valoracion_media | resenas_promedio | resenas_totales | precio_medio | precio_mediano |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2009 | 50 | 50 | 4,58 | 4.710,12 | 235.506 | 15,40 | 12,00 |
+| 2010 | 50 | 50 | 4,56 | 5.479,62 | 273.981 | 13,48 | 12,50 |
+| 2011 | 50 | 49 | 4,56 | 8.100,82 | 405.041 | 15,10 | 13,00 |
+| 2012 | 50 | 50 | 4,53 | 13.090,92 | 654.546 | 15,30 | 13,00 |
+| 2013 | 50 | 50 | 4,55 | 13.098,14 | 654.907 | 14,60 | 12,50 |
+| 2014 | 50 | 48 | 4,62 | 15.859,94 | 792.997 | 14,64 | 10,00 |
+| 2015 | 50 | 50 | 4,65 | 14.233,38 | 711.669 | 10,42 | 9,00 |
+| 2016 | 50 | 50 | 4,68 | 14.196,00 | 709.800 | 13,18 | 9,00 |
+| 2017 | 50 | 50 | 4,66 | 12.888,40 | 644.420 | 11,38 | 9,00 |
+| 2018 | 50 | 50 | 4,67 | 13.930,42 | 696.521 | 10,52 | 8,00 |
+| 2019 | 50 | 50 | 4,74 | 15.898,34 | 794.917 | 10,08 | 10,00 |
+
+## 9. Correlaciones
+
+| variable | valoracion | resenas | precio | anio |
+| --- | --- | --- | --- | --- |
+| valoracion | 1,00 | 0,00 | -0,13 | 0,24 |
+| resenas | 0,00 | 1,00 | -0,11 | 0,26 |
+| precio | -0,13 | -0,11 | 1,00 | -0,15 |
+| anio | 0,24 | 0,26 | -0,15 | 1,00 |
+
+## 10. Gráficos
+
+### Gráfico 1: Top 10 libros por reseñas
+
+![01_top_libros_resenas](graficos/01_top_libros_resenas.png)
+
+### Gráfico 2: Distribución de precios
+
+![02_distribucion_precios](graficos/02_distribucion_precios.png)
+
+### Gráfico 3: Precio por género
+
+![03_precio_por_genero](graficos/03_precio_por_genero.png)
+
+### Gráfico 4: Evolución anual de precio y valoración
+
+![04_evolucion_anual](graficos/04_evolucion_anual.png)
+
+### Gráfico 5: Comparativa Ficción vs No ficción
+
+![05_comparativa_generos](graficos/05_comparativa_generos.png)
+
+### Gráfico 6: Precio vs valoración
+
+![06_precio_vs_valoracion](graficos/06_precio_vs_valoracion.png)
+
+### Gráfico 7: Autores con más apariciones
+
+![07_top_autores](graficos/07_top_autores.png)
+
+## 11. Limitaciones
+
+- Los datos representan el top 50 anual de Amazon, no unidades de venta reales.
+- Un libro puede aparecer varios años; se distingue entre apariciones y libros únicos.
+- Los precios son históricos (2009–2019) y pueden incluir libros gratuitos.
+- Las valoraciones son altas y poco dispersas; la relación con el precio es débil y no causal.
+
+## 12. Cómo reproducir
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 analisis.py
+```

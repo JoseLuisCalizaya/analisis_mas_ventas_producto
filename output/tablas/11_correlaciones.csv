@@ -1,0 +1,5 @@
+,valoracion,resenas,precio,anio
+valoracion,1.0,-0.002,-0.133,0.242
+resenas,-0.002,1.0,-0.109,0.264
+precio,-0.133,-0.109,1.0,-0.154
+anio,0.242,0.264,-0.154,1.0
