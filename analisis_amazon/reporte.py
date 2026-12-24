@@ -184,11 +184,11 @@ Correlaciones de Pearson y Spearman calculadas sobre libros únicos (última apa
 """
     titulos_graficos = {
         "01_top_libros_resenas": "Top 10 libros por reseñas",
-        "02_distribucion_precios": "Distribución de precios",
-        "03_precio_por_genero": "Precio por género",
+        "02_distribucion_precios": "Distribución de precios (libros únicos)",
+        "03_precio_por_genero": "Precio por género (libros únicos)",
         "04_evolucion_anual": "Evolución anual de precio y valoración",
         "05_comparativa_generos": "Comparativa Ficción vs No ficción",
-        "06_precio_vs_valoracion": "Precio vs valoración",
+        "06_precio_vs_valoracion": "Precio vs valoración (libros únicos; Spearman y Pearson)",
         "07_top_autores": "Autores con más apariciones",
     }
     for i, grafico in enumerate(graficos, start=1):

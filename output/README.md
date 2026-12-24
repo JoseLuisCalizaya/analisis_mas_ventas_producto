@@ -27,11 +27,11 @@ Este directorio contiene las salidas generadas por `python3 -m analisis_amazon` 
 | Archivo | Contenido | Sección del informe | Tabla relacionada |
 | --- | --- | --- | --- |
 | [01_top_libros_resenas.png](graficos/01_top_libros_resenas.png) | Barras horizontales del top 10 de libros por reseñas. | 10. Gráficos → Gráfico 1 | 04 |
-| [02_distribucion_precios.png](graficos/02_distribucion_precios.png) | Histograma de precios con media y mediana. | 10. Gráficos → Gráfico 2 | 03 |
-| [03_precio_por_genero.png](graficos/03_precio_por_genero.png) | Diagrama de cajas del precio por género. | 10. Gráficos → Gráfico 3 | 08 |
-| [04_evolucion_anual.png](graficos/04_evolucion_anual.png) | Evolución anual del precio medio y de la valoración media. | 10. Gráficos → Gráfico 4 | 09 |
-| [05_comparativa_generos.png](graficos/05_comparativa_generos.png) | Comparativa Ficción vs No ficción: apariciones, reseñas promedio y precio medio. | 10. Gráficos → Gráfico 5 | 08 |
-| [06_precio_vs_valoracion.png](graficos/06_precio_vs_valoracion.png) | Dispersión precio vs valoración por género con correlación de Pearson. | 10. Gráficos → Gráfico 6 | 11 |
+| [02_distribucion_precios.png](graficos/02_distribucion_precios.png) | Histograma de precios de los libros únicos con media y mediana. | 10. Gráficos → Gráfico 2 | 03 |
+| [03_precio_por_genero.png](graficos/03_precio_por_genero.png) | Diagrama de cajas del precio por género (libros únicos). | 10. Gráficos → Gráfico 3 | 08 |
+| [04_evolucion_anual.png](graficos/04_evolucion_anual.png) | Evolución anual del precio medio y de la valoración media (apariciones consolidadas). | 10. Gráficos → Gráfico 4 | 09 |
+| [05_comparativa_generos.png](graficos/05_comparativa_generos.png) | Comparativa Ficción vs No ficción: apariciones consolidadas, reseñas promedio y precio medio de libros únicos. | 10. Gráficos → Gráfico 5 | 08 |
+| [06_precio_vs_valoracion.png](graficos/06_precio_vs_valoracion.png) | Dispersión de libros únicos por género con Spearman y Pearson. | 10. Gráficos → Gráfico 6 | 11 |
 | [07_top_autores.png](graficos/07_top_autores.png) | Barras horizontales de los autores con más apariciones. | 10. Gráficos → Gráfico 7 | 06 |
 
 ## Regeneración

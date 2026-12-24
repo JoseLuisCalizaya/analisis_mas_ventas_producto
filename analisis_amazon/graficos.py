@@ -13,6 +13,7 @@ import pandas as pd
 import seaborn as sns
 
 from analisis_amazon import config
+from analisis_amazon.analisis import consolidar_apariciones, obtener_libros_unicos
 
 
 def acortar(texto: str, maximo: int = 42) -> str:
@@ -38,6 +39,7 @@ def generar_graficos(df: pd.DataFrame, tablas: dict[str, pd.DataFrame]) -> list[
     cian = "#0891b2"
     naranja = "#d97706"
     colores_genero = {"Ficción": azul, "No ficción": naranja}
+    libros_unicos = obtener_libros_unicos(consolidar_apariciones(df))
     rutas: list[Path] = []
     config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -62,23 +64,23 @@ def generar_graficos(df: pd.DataFrame, tablas: dict[str, pd.DataFrame]) -> list[
     ax.margins(x=0.16)
     guardar(fig, "01_top_libros_resenas.png")
 
-    # 2. Distribución de precios
+    # 2. Distribución de precios (libros únicos)
     fig, ax = plt.subplots(figsize=(8, 4.8))
-    sns.histplot(df["precio"], bins=24, color=cian, ax=ax)
-    media = df["precio"].mean()
-    mediana = df["precio"].median()
+    sns.histplot(libros_unicos["precio"], bins=24, color=cian, ax=ax)
+    media = libros_unicos["precio"].mean()
+    mediana = libros_unicos["precio"].median()
     ax.axvline(media, color=naranja, linestyle="--", linewidth=2, label=f"Media: ${media:.2f}")
     ax.axvline(mediana, color=azul, linestyle="-", linewidth=2, label=f"Mediana: ${mediana:.2f}")
-    ax.set_title("Distribución de precios de los libros")
+    ax.set_title("Distribución de precios de los libros únicos")
     ax.set_xlabel("Precio (USD)")
     ax.set_ylabel("Frecuencia")
     ax.legend(frameon=False)
     guardar(fig, "02_distribucion_precios.png")
 
-    # 3. Precio por género
+    # 3. Precio por género (libros únicos)
     fig, ax = plt.subplots(figsize=(7.5, 4.8))
     sns.boxplot(
-        data=df,
+        data=libros_unicos,
         x="genero",
         y="precio",
         palette=colores_genero,
@@ -86,7 +88,7 @@ def generar_graficos(df: pd.DataFrame, tablas: dict[str, pd.DataFrame]) -> list[
         legend=False,
         ax=ax,
     )
-    ax.set_title("Precio por género")
+    ax.set_title("Precio por género (libros únicos)")
     ax.set_xlabel("")
     ax.set_ylabel("Precio (USD)")
     guardar(fig, "03_precio_por_genero.png")
@@ -125,9 +127,9 @@ def generar_graficos(df: pd.DataFrame, tablas: dict[str, pd.DataFrame]) -> list[
     por_genero = tablas["por_genero"]
     fig, ejes = plt.subplots(1, 3, figsize=(12, 4))
     for ax, columna, titulo, ylabel in [
-        (ejes[0], "apariciones", "Apariciones en el ranking", "Apariciones"),
-        (ejes[1], "resenas_promedio", "Reseñas promedio", "Reseñas"),
-        (ejes[2], "precio_medio", "Precio medio", "Precio (USD)"),
+        (ejes[0], "apariciones", "Apariciones en el ranking", "Apariciones (libro-año)"),
+        (ejes[1], "resenas_promedio", "Reseñas promedio", "Reseñas (libros únicos)"),
+        (ejes[2], "precio_medio", "Precio medio", "Precio (USD, libros únicos)"),
     ]:
         barras = ax.bar(
             por_genero["genero"],
@@ -143,10 +145,10 @@ def generar_graficos(df: pd.DataFrame, tablas: dict[str, pd.DataFrame]) -> list[
     fig.tight_layout()
     guardar(fig, "05_comparativa_generos.png")
 
-    # 6. Relación precio-valoración
+    # 6. Relación precio-valoración (libros únicos)
     fig, ax = plt.subplots(figsize=(8, 5))
     sns.scatterplot(
-        data=df,
+        data=libros_unicos,
         x="precio",
         y="valoracion",
         hue="genero",
@@ -160,7 +162,11 @@ def generar_graficos(df: pd.DataFrame, tablas: dict[str, pd.DataFrame]) -> list[
         & (correlaciones["variable_2"] == "precio")
     ].iloc[0]
     r = fila["pearson"]
-    ax.set_title(f"Precio vs valoración (correlación r = {r:.2f})")
+    rho = fila["spearman"]
+    ax.set_title(
+        "Precio vs valoración – libros únicos\n"
+        f"Spearman ρ = {rho:.2f} · Pearson r = {r:.2f}"
+    )
     ax.set_xlabel("Precio (USD)")
     ax.set_ylabel("Valoración media")
     ax.legend(title="Género", frameon=False)

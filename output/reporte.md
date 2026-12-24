@@ -169,11 +169,11 @@ Correlaciones de Pearson y Spearman calculadas sobre libros únicos (última apa
 
 ![01_top_libros_resenas](graficos/01_top_libros_resenas.png)
 
-### Gráfico 2: Distribución de precios
+### Gráfico 2: Distribución de precios (libros únicos)
 
 ![02_distribucion_precios](graficos/02_distribucion_precios.png)
 
-### Gráfico 3: Precio por género
+### Gráfico 3: Precio por género (libros únicos)
 
 ![03_precio_por_genero](graficos/03_precio_por_genero.png)
 
@@ -185,7 +185,7 @@ Correlaciones de Pearson y Spearman calculadas sobre libros únicos (última apa
 
 ![05_comparativa_generos](graficos/05_comparativa_generos.png)
 
-### Gráfico 6: Precio vs valoración
+### Gráfico 6: Precio vs valoración (libros únicos; Spearman y Pearson)
 
 ![06_precio_vs_valoracion](graficos/06_precio_vs_valoracion.png)
 
