@@ -163,6 +163,26 @@ def test_rankings_de_libros(datos):
     assert top_valoracion.reset_index(drop=True).equals(ordenado)
 
 
+def test_autores_apariciones(datos):
+    tablas = calcular_analisis(datos)
+    autores = tablas["autores_apariciones"]
+    assert list(autores["autor"]) == [
+        "Jeff Kinney",
+        "Gary Chapman",
+        "Rick Riordan",
+        "Suzanne Collins",
+        "American Psychological Association",
+        "Dr. Seuss",
+        "Gallup",
+        "J.K. Rowling",
+        "Rob Elliott",
+        "Bill O'Reilly",
+    ]
+    valores = dict(zip(autores["autor"], autores["apariciones"]))
+    assert valores["Jeff Kinney"] == 12
+    assert valores["J.K. Rowling"] == 8
+
+
 def test_validar_datos_rechaza_valores_invalidos(datos):
     with pytest.raises(ValueError, match="valoracion"):
         invalido = datos.copy()

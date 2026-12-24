@@ -157,11 +157,12 @@ def calcular_analisis(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
     )
 
     autores_apariciones = (
-        df["autor"]
-        .value_counts()
-        .rename_axis("autor")
-        .reset_index(name="apariciones")
+        apariciones.groupby("autor", as_index=False)
+        .size()
+        .rename(columns={"size": "apariciones"})
+        .sort_values(["apariciones", "autor"], ascending=[False, True])
         .head(config.TOP_N)
+        .reset_index(drop=True)
     )
 
     autores_resenas = (

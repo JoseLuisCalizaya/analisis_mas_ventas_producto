@@ -98,15 +98,15 @@
 | autor | apariciones |
 | --- | --- |
 | Jeff Kinney | 12 |
-| Suzanne Collins | 11 |
-| Rick Riordan | 11 |
 | Gary Chapman | 11 |
+| Rick Riordan | 11 |
+| Suzanne Collins | 11 |
 | American Psychological Association | 10 |
 | Dr. Seuss | 9 |
 | Gallup | 9 |
 | J.K. Rowling | 8 |
 | Rob Elliott | 8 |
-| Stephenie Meyer | 7 |
+| Bill O'Reilly | 7 |
 
 ### Por reseñas acumuladas
 
