@@ -31,7 +31,8 @@ ventasAmazon/
 Requiere Python 3.10 o superior (probado con Python 3.14).
 
 ```bash
-cd ventasAmazon
+git clone https://github.com/JoseLuisCalizaya/analisis_mas_ventas_producto.git
+cd analisis_mas_ventas_producto
 python3 -m pip install -r requirements.txt
 python3 analisis.py
 ```
