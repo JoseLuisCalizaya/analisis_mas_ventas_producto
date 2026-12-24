@@ -7,6 +7,24 @@ import pandas as pd
 from analisis_amazon import config
 
 
+def consolidar_apariciones(df: pd.DataFrame) -> pd.DataFrame:
+    """Colapsa duplicados por título + autor + año promediando el precio.
+
+    En los pares repetidos del dataset, valoración, reseñas y género coinciden;
+    se conserva el primer valor y se promedia el precio. Devuelve una fila por
+    aparición (libro-año).
+    """
+    claves = ["titulo", "autor", "anio"]
+    columnas = ["titulo", "autor", "valoracion", "resenas", "precio", "anio", "genero"]
+    consolidado = df.groupby(claves, as_index=False, sort=True).agg(
+        valoracion=("valoracion", "first"),
+        resenas=("resenas", "first"),
+        precio=("precio", "mean"),
+        genero=("genero", "first"),
+    )
+    return consolidado[columnas]
+
+
 def diagnostico(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Devuelve métricas de calidad y las filas repetidas por título/autor/año."""
     duplicados = df[

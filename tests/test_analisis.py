@@ -13,6 +13,7 @@ import pytest
 
 from analisis_amazon import config
 from analisis_amazon.__main__ import main
+from analisis_amazon.analisis import consolidar_apariciones
 from analisis_amazon.datos import cargar_datos, validar_datos
 
 
@@ -60,6 +61,33 @@ def test_normalizacion_de_autores_y_titulo(datos):
     titulo = datos.loc[datos["titulo"].str.contains("Marlon Bundo"), "titulo"].iloc[0]
     assert "Children’s Book" in titulo
     assert "\x92" not in titulo
+
+
+def test_consolidar_apariciones(datos):
+    apariciones = consolidar_apariciones(datos)
+    assert len(apariciones) == 547
+    assert not apariciones.duplicated(subset=["titulo", "autor", "anio"]).any()
+    assert list(apariciones.columns) == [
+        "titulo",
+        "autor",
+        "valoracion",
+        "resenas",
+        "precio",
+        "anio",
+        "genero",
+    ]
+    fault = apariciones[
+        (apariciones["titulo"] == "The Fault in Our Stars") & (apariciones["anio"] == 2014)
+    ]
+    assert fault["precio"].iloc[0] == 10
+    help_ = apariciones[
+        (apariciones["titulo"] == "The Help") & (apariciones["anio"] == 2011)
+    ]
+    assert help_["precio"].iloc[0] == 7.5
+    unbroken = apariciones[
+        apariciones["titulo"].str.startswith("Unbroken") & (apariciones["anio"] == 2014)
+    ]
+    assert unbroken["precio"].iloc[0] == 14.5
 
 
 def test_validar_datos_rechaza_valores_invalidos(datos):
