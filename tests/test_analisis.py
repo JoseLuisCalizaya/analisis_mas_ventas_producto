@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+import pandas as pd
 import pytest
 
 from analisis_amazon import config
@@ -86,6 +87,9 @@ def test_consolidar_apariciones(datos):
         (apariciones["titulo"] == "The Fault in Our Stars") & (apariciones["anio"] == 2014)
     ]
     assert fault["precio"].iloc[0] == 10
+    assert fault["valoracion"].iloc[0] == 4.7
+    assert fault["resenas"].iloc[0] == 50_482
+    assert fault["genero"].iloc[0] == "Ficción"
     help_ = apariciones[
         (apariciones["titulo"] == "The Help") & (apariciones["anio"] == 2011)
     ]
@@ -106,6 +110,10 @@ def test_obtener_libros_unicos(datos):
     assert habitos["anio"].iloc[0] == 2017
     assert habitos["resenas"].iloc[0] == 4725
     assert habitos["valoracion"].iloc[0] == 4.7
+    fault = libros[libros["titulo"] == "The Fault in Our Stars"]
+    assert len(fault) == 1
+    assert fault["anio"].iloc[0] == 2014
+    assert fault["precio"].iloc[0] == 10
 
 
 def test_diagnostico(datos):
@@ -309,31 +317,83 @@ def test_correlaciones(datos):
     assert por_par.loc[("resenas", "anio"), "spearman"] == pytest.approx(0.478)
 
 
+def test_desempates_de_autores_son_deterministas():
+    df = pd.DataFrame(
+        [
+            {
+                "titulo": "Libro A",
+                "autor": "Zeta",
+                "valoracion": 4.5,
+                "resenas": 100,
+                "precio": 10.0,
+                "anio": 2019,
+                "genero": "Ficción",
+            },
+            {
+                "titulo": "Libro B",
+                "autor": "Alfa",
+                "valoracion": 4.0,
+                "resenas": 100,
+                "precio": 12.0,
+                "anio": 2018,
+                "genero": "No ficción",
+            },
+        ]
+    )
+    tablas = calcular_analisis(df)
+    assert list(tablas["autores_apariciones"]["autor"]) == ["Alfa", "Zeta"]
+    assert list(tablas["autores_resenas"]["autor"]) == ["Alfa", "Zeta"]
+
+
 def test_validar_datos_rechaza_valores_invalidos(datos):
+    invalido = datos.copy()
+    invalido.loc[0, "valoracion"] = 6.0
     with pytest.raises(ValueError, match="valoracion"):
-        invalido = datos.copy()
-        invalido.loc[0, "valoracion"] = 6.0
         validar_datos(invalido)
+
+    invalido = datos.copy()
+    invalido.loc[0, "precio"] = -1
     with pytest.raises(ValueError, match="precio negativo"):
-        invalido = datos.copy()
-        invalido.loc[0, "precio"] = -1
         validar_datos(invalido)
+
+    invalido = datos.copy()
+    invalido.loc[0, "resenas"] = 0
     with pytest.raises(ValueError, match="resenas"):
-        invalido = datos.copy()
-        invalido.loc[0, "resenas"] = 0
         validar_datos(invalido)
+
+    invalido = datos.copy()
+    invalido.loc[0, "genero"] = "Otro"
     with pytest.raises(ValueError, match="géneros"):
-        invalido = datos.copy()
-        invalido.loc[0, "genero"] = "Otro"
         validar_datos(invalido)
+
+    invalido = datos.copy()
+    invalido.loc[0, "anio"] = 2020
     with pytest.raises(ValueError, match="anio"):
-        invalido = datos.copy()
-        invalido.loc[0, "anio"] = 2020
         validar_datos(invalido)
+
+    invalido = datos.copy()
+    invalido.loc[0, "valoracion"] = float("nan")
     with pytest.raises(ValueError, match="nulos"):
-        invalido = datos.copy()
-        invalido.loc[0, "valoracion"] = float("nan")
         validar_datos(invalido)
+
+
+def test_cargar_datos_valida_csv_invalido(tmp_path):
+    ruta = tmp_path / "invalido.csv"
+    pd.DataFrame(
+        [
+            {
+                "Name": "Libro",
+                "Author": "Autor",
+                "User Rating": 6.0,
+                "Reviews": 10,
+                "Price": 5,
+                "Year": 2019,
+                "Genre": "Fiction",
+            }
+        ]
+    ).to_csv(ruta, index=False)
+    with pytest.raises(ValueError, match="valoracion"):
+        cargar_datos(ruta)
 
 
 def test_generacion_de_artefactos(tmp_path, monkeypatch):
@@ -352,3 +412,7 @@ def test_generacion_de_artefactos(tmp_path, monkeypatch):
     assert len(list(graficos.glob("*.png"))) == 7
     encabezado = (tablas / "11_correlaciones.csv").read_text(encoding="utf-8").splitlines()[0]
     assert encabezado == "variable_1,variable_2,pearson,spearman"
+    reporte = (output / "reporte.md").read_text(encoding="utf-8")
+    assert "3.435.089" in reporte
+    assert "6.574.305" not in reporte
+    assert "## 9. Correlaciones" in reporte
