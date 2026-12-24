@@ -1,6 +1,7 @@
-pandas>=2.2
-numpy>=1.26
-matplotlib>=3.8
-seaborn>=0.13
-scipy>=1.15
-pytest>=8.0
+# Versiones fijadas para reproducibilidad (Python 3.12+)
+pandas==3.1.2
+numpy==2.5.5
+matplotlib==3.11.2
+seaborn==0.13.2
+scipy==1.18.1
+pytest==9.2.0

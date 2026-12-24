@@ -12,7 +12,7 @@ Análisis exploratorio con **pandas** del dataset **Amazon Top 50 Bestselling Bo
 
 ## Requisitos y ejecución
 
-No requiere compilación. Requiere **Python 3.10 o superior** (probado con Python 3.14). Desde la raíz del repositorio:
+No requiere compilación. Requiere **Python 3.12 o superior** (probado con Python 3.14; dependencias fijadas en `requirements.txt`). Desde la raíz del repositorio:
 
 ```bash
 git clone https://github.com/JoseLuisCalizaya/analisis_mas_ventas_producto.git

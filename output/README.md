@@ -9,7 +9,7 @@ Este directorio contiene las salidas generadas por `python3 -m analisis_amazon` 
 
 | Archivo | Contenido | Sección del informe |
 | --- | --- | --- |
-| [01_diagnostico.csv](tablas/01_diagnostico.csv) | Métricas de calidad: filas del CSV, apariciones consolidadas (libro-año), columnas, años, libros y autores únicos, géneros, nulos, pares y filas repetidas, precios 0 y rangos. | 1. Carga y diagnóstico |
+| [01_diagnostico.csv](tablas/01_diagnostico.csv) | Métricas de calidad: filas del CSV, apariciones consolidadas (libro-año), columnas, años, libros y autores únicos, géneros, nulos, pares y filas repetidas, libros con reseñas o valoración variables entre años, precios 0 y rangos. | 1. Carga y diagnóstico |
 | [02_duplicados_titulo_autor_anio.csv](tablas/02_duplicados_titulo_autor_anio.csv) | Filas repetidas por título + autor + año con distinto precio (3 pares, 6 filas); se consolidan promediando el precio. | 1. Carga y diagnóstico (mención) |
 | [03_resumen_general.csv](tablas/03_resumen_general.csv) | Resumen general sobre libros únicos (última aparición): filas, apariciones, años, libros, autores, valoración, reseñas y precios. | 2. Resumen general |
 | [04_top_libros_resenas.csv](tablas/04_top_libros_resenas.csv) | Top 10 libros por número de reseñas (libros únicos, última aparición). | 4. Top libros por reseñas |

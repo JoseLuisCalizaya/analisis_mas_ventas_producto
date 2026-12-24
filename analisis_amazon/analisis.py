@@ -156,11 +156,10 @@ def calcular_resumen(df: pd.DataFrame) -> pd.DataFrame:
     )
 
 
-def calcular_analisis(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
-    """Calcula las tablas de análisis por libros, autores, géneros y años."""
-    apariciones = consolidar_apariciones(df)
-    libros_unicos = obtener_libros_unicos(apariciones)
-
+def _calcular_ranking_libros(
+    libros_unicos: pd.DataFrame,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Devuelve el top de libros por reseñas y por valoración ponderada."""
     top_libros_resenas = (
         libros_unicos.sort_values(
             ["resenas", "autor", "titulo"], ascending=[False, True, True]
@@ -201,20 +200,24 @@ def calcular_analisis(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
         .round({"valoracion_ponderada": 3})
         .reset_index(drop=True)
     )
+    return top_libros_resenas, top_libros_valoracion
 
-    autores_apariciones = (
-        apariciones.groupby("autor", as_index=False)
-        .size()
-        .rename(columns={"size": "apariciones"})
-        .sort_values(["apariciones", "autor"], ascending=[False, True])
-        .head(config.TOP_N)
-        .reset_index(drop=True)
-    )
 
+def _calcular_rankings_autores(
+    apariciones: pd.DataFrame, libros_unicos: pd.DataFrame
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Devuelve el top de autores por apariciones y por reseñas de sus libros."""
     apariciones_autor = (
         apariciones.groupby("autor", as_index=False)
         .size()
         .rename(columns={"size": "apariciones"})
+    )
+    autores_apariciones = (
+        apariciones_autor.sort_values(
+            ["apariciones", "autor"], ascending=[False, True]
+        )
+        .head(config.TOP_N)
+        .reset_index(drop=True)
     )
     resenas_autor = libros_unicos.groupby("autor", as_index=False).agg(
         libros_unicos=("titulo", "size"),
@@ -235,7 +238,13 @@ def calcular_analisis(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
         .round({"valoracion_media": 2})
         .reset_index(drop=True)
     )
+    return autores_apariciones, autores_resenas
 
+
+def _calcular_resumen_genero(
+    apariciones: pd.DataFrame, libros_unicos: pd.DataFrame
+) -> pd.DataFrame:
+    """Combina apariciones consolidadas y métricas de libros únicos por género."""
     apariciones_genero = (
         apariciones.groupby("genero", as_index=False)
         .size()
@@ -253,7 +262,7 @@ def calcular_analisis(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
         precio_medio=("precio", "mean"),
         precio_mediano=("precio", "median"),
     )
-    por_genero = (
+    return (
         apariciones_genero.merge(libros_genero, on="genero", how="left")
         .loc[
             :,
@@ -283,6 +292,11 @@ def calcular_analisis(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
         .reset_index(drop=True)
     )
 
+
+def _calcular_resumen_anual(
+    apariciones: pd.DataFrame,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Devuelve métricas anuales y la tabla cruzada género × año."""
     por_anio = (
         apariciones.groupby("anio", as_index=False)
         .agg(
@@ -304,9 +318,14 @@ def calcular_analisis(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
         )
         .reset_index(drop=True)
     )
+    genero_por_anio = pd.crosstab(
+        apariciones["anio"], apariciones["genero"]
+    ).reset_index()
+    return por_anio, genero_por_anio
 
-    genero_por_anio = pd.crosstab(apariciones["anio"], apariciones["genero"]).reset_index()
 
+def _calcular_correlaciones(libros_unicos: pd.DataFrame) -> pd.DataFrame:
+    """Calcula Pearson y Spearman con p-valores para los pares de variables."""
     variables_correlacion = ["valoracion", "resenas", "precio", "anio"]
     filas_correlacion: list[dict[str, object]] = []
     for i, variable_1 in enumerate(variables_correlacion):
@@ -327,8 +346,23 @@ def calcular_analisis(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
                     "p_spearman": float(spearman.pvalue),
                 }
             )
-    correlaciones = pd.DataFrame(filas_correlacion)
+    return pd.DataFrame(filas_correlacion)
 
+
+def calcular_analisis(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    """Calcula las tablas de análisis por libros, autores, géneros y años."""
+    apariciones = consolidar_apariciones(df)
+    libros_unicos = obtener_libros_unicos(apariciones)
+
+    top_libros_resenas, top_libros_valoracion = _calcular_ranking_libros(
+        libros_unicos
+    )
+    autores_apariciones, autores_resenas = _calcular_rankings_autores(
+        apariciones, libros_unicos
+    )
+    por_genero = _calcular_resumen_genero(apariciones, libros_unicos)
+    por_anio, genero_por_anio = _calcular_resumen_anual(apariciones)
+    correlaciones = _calcular_correlaciones(libros_unicos)
     precios_extremos = df[df["precio"] > config.PRECIO_EXTREMO][
         ["titulo", "autor", "anio", "precio", "genero"]
     ].sort_values("precio", ascending=False)
