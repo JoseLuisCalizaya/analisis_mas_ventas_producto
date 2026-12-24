@@ -183,6 +183,36 @@ def test_autores_apariciones(datos):
     assert valores["J.K. Rowling"] == 8
 
 
+def test_autores_resenas(datos):
+    tablas = calcular_analisis(datos)
+    autores = tablas["autores_resenas"]
+    assert list(autores.columns) == [
+        "autor",
+        "apariciones",
+        "libros_unicos",
+        "resenas_totales",
+        "valoracion_media",
+    ]
+    assert list(autores["autor"]) == [
+        "E L James",
+        "Suzanne Collins",
+        "J.K. Rowling",
+        "Delia Owens",
+        "Paula Hawkins",
+        "Jeff Kinney",
+        "Michelle Obama",
+        "John Grisham",
+        "John Green",
+        "Dan Brown",
+    ]
+    valores = autores.set_index("autor")
+    assert valores.loc["E L James", "resenas_totales"] == 130_746
+    assert valores.loc["Suzanne Collins", "resenas_totales"] == 130_548
+    assert valores.loc["Suzanne Collins", "libros_unicos"] == 5
+    assert valores.loc["J.K. Rowling", "resenas_totales"] == 91_764
+    assert autores["resenas_totales"].is_monotonic_decreasing
+
+
 def test_validar_datos_rechaza_valores_invalidos(datos):
     with pytest.raises(ValueError, match="valoracion"):
         invalido = datos.copy()

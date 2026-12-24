@@ -165,15 +165,26 @@ def calcular_analisis(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
         .reset_index(drop=True)
     )
 
+    apariciones_autor = (
+        apariciones.groupby("autor", as_index=False)
+        .size()
+        .rename(columns={"size": "apariciones"})
+    )
+    resenas_autor = libros_unicos.groupby("autor", as_index=False).agg(
+        libros_unicos=("titulo", "size"),
+        resenas_totales=("resenas", "sum"),
+        valoracion_media=("valoracion", "mean"),
+    )
     autores_resenas = (
-        df.groupby("autor", as_index=False)
-        .agg(
-            apariciones=("titulo", "size"),
-            libros_unicos=("titulo", "nunique"),
-            resenas_totales=("resenas", "sum"),
-            valoracion_media=("valoracion", "mean"),
+        resenas_autor.merge(apariciones_autor, on="autor", how="left")
+        .loc[
+            :,
+            ["autor", "apariciones", "libros_unicos", "resenas_totales", "valoracion_media"],
+        ]
+        .sort_values(
+            ["resenas_totales", "libros_unicos", "autor"],
+            ascending=[False, False, True],
         )
-        .sort_values(["resenas_totales", "apariciones"], ascending=[False, False])
         .head(config.TOP_N)
         .round({"valoracion_media": 2})
         .reset_index(drop=True)

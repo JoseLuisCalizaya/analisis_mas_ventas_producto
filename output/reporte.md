@@ -112,16 +112,16 @@
 
 | autor | apariciones | libros_unicos | resenas_totales | valoracion_media |
 | --- | --- | --- | --- | --- |
-| Suzanne Collins | 11 | 5 | 278.329 | 4,66 |
-| John Green | 5 | 2 | 210.419 | 4,66 |
-| E L James | 6 | 5 | 178.011 | 4,23 |
-| Dr. Seuss | 9 | 2 | 176.545 | 4,88 |
-| Gillian Flynn | 3 | 1 | 171.813 | 4,00 |
-| Paula Hawkins | 2 | 1 | 158.892 | 4,10 |
-| Laura Hillenbrand | 5 | 1 | 148.365 | 4,80 |
-| Harper Lee | 6 | 2 | 146.152 | 4,60 |
-| Gary Chapman | 11 | 3 | 145.958 | 4,74 |
-| Don Miguel Ruiz | 6 | 1 | 139.848 | 4,70 |
+| E L James | 6 | 5 | 130.746 | 4,32 |
+| Suzanne Collins | 11 | 5 | 130.548 | 4,68 |
+| J.K. Rowling | 8 | 8 | 91.764 | 4,55 |
+| Delia Owens | 1 | 1 | 87.841 | 4,80 |
+| Paula Hawkins | 2 | 1 | 79.446 | 4,10 |
+| Jeff Kinney | 12 | 12 | 67.482 | 4,80 |
+| Michelle Obama | 2 | 1 | 61.133 | 4,80 |
+| John Grisham | 5 | 5 | 60.961 | 4,40 |
+| John Green | 4 | 2 | 58.973 | 4,60 |
+| Dan Brown | 3 | 3 | 57.302 | 4,20 |
 
 ## 7. Comparativa por género
 
