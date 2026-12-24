@@ -147,7 +147,10 @@ def calcular_analisis(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
 
     top_libros_valoracion = (
         libros_unicos[libros_unicos["resenas"] >= config.MIN_RESENAS_TOP_VALORACION]
-        .sort_values(["valoracion", "resenas"], ascending=[False, False])
+        .sort_values(
+            ["valoracion", "resenas", "autor", "titulo"],
+            ascending=[False, False, True, True],
+        )
         .head(config.TOP_N)
         .loc[:, ["titulo", "autor", "valoracion", "resenas", "precio", "anio", "genero"]]
         .reset_index(drop=True)

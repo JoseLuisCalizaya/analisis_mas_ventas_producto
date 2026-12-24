@@ -14,6 +14,7 @@ import pytest
 from analisis_amazon import config
 from analisis_amazon.__main__ import main
 from analisis_amazon.analisis import (
+    calcular_analisis,
     calcular_resumen,
     consolidar_apariciones,
     diagnostico,
@@ -135,6 +136,31 @@ def test_calcular_resumen_libros_unicos(datos):
     assert valores["Precio mediano (libros únicos)"] == pytest.approx(11.0)
     assert valores["Precio medio sin libros gratuitos (libros únicos)"] == pytest.approx(13.29)
     assert valores["Libros gratuitos (precio 0)"] == 8
+
+
+def test_rankings_de_libros(datos):
+    tablas = calcular_analisis(datos)
+
+    top_resenas = tablas["top_libros_resenas"]
+    assert len(top_resenas) == config.TOP_N
+    assert top_resenas["titulo"].iloc[0] == "Where the Crawdads Sing"
+    assert top_resenas["resenas"].iloc[0] == 87_841
+    assert top_resenas["resenas"].is_monotonic_decreasing
+    assert not top_resenas.duplicated(subset=["titulo", "autor"]).any()
+    fault = top_resenas[top_resenas["titulo"] == "The Fault in Our Stars"].iloc[0]
+    assert fault["anio"] == 2014
+    assert fault["precio"] == 10.0
+
+    top_valoracion = tablas["top_libros_valoracion"]
+    assert len(top_valoracion) == config.TOP_N
+    assert (top_valoracion["resenas"] >= config.MIN_RESENAS_TOP_VALORACION).all()
+    assert top_valoracion["valoracion"].is_monotonic_decreasing
+    assert top_valoracion["titulo"].iloc[0] == "Oh, the Places You'll Go!"
+    ordenado = top_valoracion.sort_values(
+        ["valoracion", "resenas", "autor", "titulo"],
+        ascending=[False, False, True, True],
+    ).reset_index(drop=True)
+    assert top_valoracion.reset_index(drop=True).equals(ordenado)
 
 
 def test_validar_datos_rechaza_valores_invalidos(datos):
