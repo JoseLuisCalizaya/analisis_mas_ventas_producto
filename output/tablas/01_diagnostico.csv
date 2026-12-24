@@ -11,6 +11,7 @@ Valores nulos,0
 Duplicados exactos,0
 Pares repetidos (título + autor + año),3
 Filas repetidas (título + autor + año),6
+Libros con reseñas o valoración variables entre años,1
 Apariciones con precio 0,12
 Valoración mínima,3.3
 Valoración máxima,4.9

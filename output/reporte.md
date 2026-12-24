@@ -7,6 +7,7 @@
 - Se cargaron **550 registros** y **7 columnas** con `pandas.read_csv`.
 - Hay **0 valores nulos** y **0 duplicados exactos**.
 - Se detectaron **3 pares repetidos (6 filas) por título + autor + año** con distinto precio; se consolidan promediando el precio, lo que deja **547 apariciones libro-año** (documentadas en `output/tablas/02_duplicados_titulo_autor_anio.csv`).
+- Se detectaron **1 libro** con reseñas o valoración distintas entre años (*The 7 Habits of Highly Effective People: Powerful Lessons in Personal Change* (Stephen R. Covey)); para las métricas de libros se usa su última aparición.
 - Los rankings de libros usan una fila por título + autor con su última aparición (**351 libros únicos**); las métricas de autores, géneros y correlaciones se calculan sobre esas unidades según se indica en cada sección.
 - Se normalizaron espacios y Unicode en títulos/autores, se corrigieron los caracteres de control `U+0085` (dos autores) y `U+0092` (un título) y se unificaron alias de autores.
 - Hay **12 apariciones con precio 0** (**8 libros únicos gratuitos**); se informa el precio medio general y el de pago, ambos sobre libros únicos.
@@ -25,6 +26,7 @@
 | Duplicados exactos | 0 |
 | Pares repetidos (título + autor + año) | 3 |
 | Filas repetidas (título + autor + año) | 6 |
+| Libros con reseñas o valoración variables entre años | 1 |
 | Apariciones con precio 0 | 12 |
 | Valoración mínima | 3,30 |
 | Valoración máxima | 4,90 |
@@ -200,6 +202,7 @@ Correlaciones de Pearson y Spearman calculadas sobre libros únicos (última apa
 
 - Los datos representan el top 50 anual de Amazon, no unidades de venta reales.
 - Un libro puede aparecer varios años; las apariciones se consolidan por libro-año y las métricas de libros usan la última aparición.
+- Algunos libros presentan reseñas o valoración distintas entre años; las métricas de libros usan la última aparición.
 - Las reseñas son contadores acumulados por libro; no se suman entre años, por lo que los totales usan la última aparición de cada libro único.
 - Los 3 pares repetidos por título + autor + año con distinto precio se consolidan promediando el precio.
 - Los precios son históricos (2009–2019) y pueden incluir libros gratuitos.

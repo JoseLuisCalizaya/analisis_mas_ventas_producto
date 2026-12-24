@@ -18,10 +18,11 @@ from analisis_amazon.analisis import (
     calcular_analisis,
     calcular_resumen,
     consolidar_apariciones,
+    detectar_inconsistencias_entre_anios,
     diagnostico,
     obtener_libros_unicos,
 )
-from analisis_amazon.datos import cargar_datos, validar_datos
+from analisis_amazon.datos import cargar_datos, limpiar_salidas, validar_datos
 
 
 @pytest.fixture(scope="module")
@@ -100,6 +101,21 @@ def test_consolidar_apariciones(datos):
     assert unbroken["precio"].iloc[0] == 14.5
 
 
+def test_consolidar_apariciones_rechaza_inconsistencias(datos):
+    for columna, valor in [
+        ("valoracion", 5.0),
+        ("resenas", 999),
+        ("genero", "No ficción"),
+    ]:
+        invalido = datos.copy()
+        indices = invalido[
+            (invalido["titulo"] == "The Fault in Our Stars") & (invalido["anio"] == 2014)
+        ].index
+        invalido.loc[indices[0], columna] = valor
+        with pytest.raises(ValueError, match=columna):
+            consolidar_apariciones(invalido)
+
+
 def test_obtener_libros_unicos(datos):
     apariciones = consolidar_apariciones(datos)
     libros = obtener_libros_unicos(apariciones)
@@ -125,7 +141,15 @@ def test_diagnostico(datos):
     assert valores["Autores únicos"] == 246
     assert valores["Pares repetidos (título + autor + año)"] == 3
     assert valores["Filas repetidas (título + autor + año)"] == 6
+    assert valores["Libros con reseñas o valoración variables entre años"] == 1
     assert len(duplicados) == 6
+
+
+def test_detectar_inconsistencias_entre_anios(datos):
+    inconsistencias = detectar_inconsistencias_entre_anios(datos)
+    assert len(inconsistencias) == 1
+    assert inconsistencias["titulo"].iloc[0].startswith("The 7 Habits")
+    assert inconsistencias["autor"].iloc[0] == "Stephen R. Covey"
 
 
 def test_calcular_resumen_libros_unicos(datos):
@@ -317,7 +341,7 @@ def test_correlaciones(datos):
     assert por_par.loc[("resenas", "anio"), "spearman"] == pytest.approx(0.478)
 
 
-def test_desempates_de_autores_son_deterministas():
+def test_desempates_de_rankings_son_deterministas():
     df = pd.DataFrame(
         [
             {
@@ -338,11 +362,25 @@ def test_desempates_de_autores_son_deterministas():
                 "anio": 2018,
                 "genero": "No ficción",
             },
+            {
+                "titulo": "Libro C",
+                "autor": "Beta",
+                "valoracion": 4.2,
+                "resenas": 50,
+                "precio": 11.0,
+                "anio": 2019,
+                "genero": "Ficción",
+            },
         ]
     )
     tablas = calcular_analisis(df)
-    assert list(tablas["autores_apariciones"]["autor"]) == ["Alfa", "Zeta"]
-    assert list(tablas["autores_resenas"]["autor"]) == ["Alfa", "Zeta"]
+    assert list(tablas["autores_apariciones"]["autor"]) == ["Alfa", "Beta", "Zeta"]
+    assert list(tablas["autores_resenas"]["autor"]) == ["Alfa", "Zeta", "Beta"]
+    assert list(tablas["top_libros_resenas"]["titulo"]) == [
+        "Libro B",
+        "Libro A",
+        "Libro C",
+    ]
 
 
 def test_validar_datos_rechaza_valores_invalidos(datos):
@@ -394,6 +432,51 @@ def test_cargar_datos_valida_csv_invalido(tmp_path):
     ).to_csv(ruta, index=False)
     with pytest.raises(ValueError, match="valoracion"):
         cargar_datos(ruta)
+
+
+def test_cargar_datos_rechaza_nulos_en_texto(tmp_path):
+    ruta = tmp_path / "nulo.csv"
+    pd.DataFrame(
+        [
+            {
+                "Name": "Libro",
+                "Author": None,
+                "User Rating": 4.5,
+                "Reviews": 10,
+                "Price": 5,
+                "Year": 2019,
+                "Genre": "Fiction",
+            }
+        ]
+    ).to_csv(ruta, index=False)
+    with pytest.raises(ValueError, match="nulos.*autor"):
+        cargar_datos(ruta)
+
+
+def test_cargar_datos_archivo_inexistente(tmp_path):
+    with pytest.raises(FileNotFoundError, match="No se encontró el archivo"):
+        cargar_datos(tmp_path / "no_existe.csv")
+
+
+def test_cargar_datos_columnas_faltantes(tmp_path):
+    ruta = tmp_path / "incompleto.csv"
+    pd.DataFrame([{"Name": "Libro", "Author": "Autor"}]).to_csv(ruta, index=False)
+    with pytest.raises(ValueError, match="Faltan columnas"):
+        cargar_datos(ruta)
+
+
+def test_limpiar_salidas_elimina_archivos_huerfanos(tmp_path, monkeypatch):
+    tablas = tmp_path / "tablas"
+    graficos = tmp_path / "graficos"
+    tablas.mkdir()
+    graficos.mkdir()
+    (tablas / "huerfano.csv").write_text("dato", encoding="utf-8")
+    (graficos / "huerfano.png").write_bytes(b"png")
+    monkeypatch.setattr(config, "TABLES_DIR", tablas)
+    monkeypatch.setattr(config, "FIGURES_DIR", graficos)
+    limpiar_salidas()
+    assert not tablas.exists()
+    assert not graficos.exists()
 
 
 def test_generacion_de_artefactos(tmp_path, monkeypatch):

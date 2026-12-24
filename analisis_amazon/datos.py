@@ -16,9 +16,12 @@ ALIAS_AUTORES = {
 
 
 def _limpiar_texto(serie: pd.Series) -> pd.Series:
-    """Normaliza Unicode, corrige caracteres de control y colapsa espacios."""
+    """Normaliza Unicode, corrige caracteres de control y colapsa espacios.
+
+    Conserva los valores ausentes como ``pd.NA`` para que ``validar_datos`` los detecte.
+    """
     return (
-        serie.astype(str)
+        serie.astype("string")
         .str.normalize("NFKC")
         # U+0085 (dos autores) y U+0092 (un título) son artefactos del CSV original.
         .str.replace("\x85", "…", regex=False)
@@ -77,13 +80,8 @@ def cargar_datos(ruta: Path | None = None) -> pd.DataFrame:
 
     df["autor"] = _limpiar_texto(df["autor"]).replace(ALIAS_AUTORES)
     df["titulo"] = _limpiar_texto(df["titulo"])
-    df["genero"] = (
-        df["genero"]
-        .astype(str)
-        .str.strip()
-        .map(config.GENEROS_ES)
-        .fillna(df["genero"])
-    )
+    genero_original = df["genero"].astype("string").str.strip()
+    df["genero"] = genero_original.map(config.GENEROS_ES).fillna(genero_original)
     df["valoracion"] = pd.to_numeric(df["valoracion"], errors="coerce")
     df["resenas"] = pd.to_numeric(df["resenas"], errors="coerce").astype("Int64")
     df["precio"] = pd.to_numeric(df["precio"], errors="coerce")

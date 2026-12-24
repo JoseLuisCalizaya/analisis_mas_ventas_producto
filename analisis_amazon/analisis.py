@@ -10,12 +10,17 @@ from analisis_amazon import config
 def consolidar_apariciones(df: pd.DataFrame) -> pd.DataFrame:
     """Colapsa duplicados por título + autor + año promediando el precio.
 
-    En los pares repetidos del dataset, valoración, reseñas y género coinciden;
-    se conserva el primer valor y se promedia el precio. Devuelve una fila por
-    aparición (libro-año).
+    Valoración, reseñas y género deben coincidir dentro de cada grupo; si no,
+    se lanza ``ValueError``. Devuelve una fila por aparición (libro-año).
     """
     claves = ["titulo", "autor", "anio"]
     columnas = ["titulo", "autor", "valoracion", "resenas", "precio", "anio", "genero"]
+    for columna in ("valoracion", "resenas", "genero"):
+        distintos = df.groupby(claves, dropna=False)[columna].nunique(dropna=False)
+        if (distintos > 1).any():
+            raise ValueError(
+                f"Hay duplicados por título + autor + año con {columna} distinta"
+            )
     consolidado = df.groupby(claves, as_index=False, sort=True).agg(
         valoracion=("valoracion", "first"),
         resenas=("resenas", "first"),
@@ -34,6 +39,17 @@ def obtener_libros_unicos(apariciones: pd.DataFrame) -> pd.DataFrame:
     )
 
 
+def detectar_inconsistencias_entre_anios(df: pd.DataFrame) -> pd.DataFrame:
+    """Lista libros cuyas reseñas o valoración cambian entre apariciones."""
+    agrupado = df.groupby(["titulo", "autor"], as_index=False).agg(
+        resenas_distintas=("resenas", "nunique"),
+        valoracion_distinta=("valoracion", "nunique"),
+    )
+    return agrupado[
+        (agrupado["resenas_distintas"] > 1) | (agrupado["valoracion_distinta"] > 1)
+    ][["titulo", "autor"]].reset_index(drop=True)
+
+
 def diagnostico(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Devuelve métricas de calidad y las filas repetidas por título/autor/año."""
     duplicados = df[
@@ -42,6 +58,7 @@ def diagnostico(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     apariciones = consolidar_apariciones(df)
     libros_unicos = obtener_libros_unicos(apariciones)
     pares_duplicados = len(duplicados[["titulo", "autor", "anio"]].drop_duplicates())
+    inconsistencias = detectar_inconsistencias_entre_anios(df)
 
     metricas = pd.DataFrame(
         {
@@ -58,6 +75,7 @@ def diagnostico(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
                 "Duplicados exactos",
                 "Pares repetidos (título + autor + año)",
                 "Filas repetidas (título + autor + año)",
+                "Libros con reseñas o valoración variables entre años",
                 "Apariciones con precio 0",
                 "Valoración mínima",
                 "Valoración máxima",
@@ -79,6 +97,7 @@ def diagnostico(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
                 int(df.duplicated().sum()),
                 int(pares_duplicados),
                 int(len(duplicados)),
+                int(len(inconsistencias)),
                 int((apariciones["precio"] == 0).sum()),
                 apariciones["valoracion"].min(),
                 apariciones["valoracion"].max(),
@@ -141,9 +160,14 @@ def calcular_analisis(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
     apariciones = consolidar_apariciones(df)
     libros_unicos = obtener_libros_unicos(apariciones)
 
-    top_libros_resenas = libros_unicos.nlargest(config.TOP_N, "resenas")[
-        ["titulo", "autor", "valoracion", "resenas", "precio", "anio", "genero"]
-    ].reset_index(drop=True)
+    top_libros_resenas = (
+        libros_unicos.sort_values(
+            ["resenas", "autor", "titulo"], ascending=[False, True, True]
+        )
+        .head(config.TOP_N)
+        .loc[:, ["titulo", "autor", "valoracion", "resenas", "precio", "anio", "genero"]]
+        .reset_index(drop=True)
+    )
 
     top_libros_valoracion = (
         libros_unicos[libros_unicos["resenas"] >= config.MIN_RESENAS_TOP_VALORACION]

@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from analisis_amazon import config
+from analisis_amazon.analisis import detectar_inconsistencias_entre_anios
 
 
 def numero_es(valor: float | int, decimales: int = 2) -> str:
@@ -137,6 +138,23 @@ def generar_reporte(
     else:
         fuerza_correlaciones = "fuertes"
 
+    inconsistencias = detectar_inconsistencias_entre_anios(df)
+    if inconsistencias.empty:
+        texto_inconsistencias = (
+            "- No se detectaron libros con reseñas o valoración distintas entre años."
+        )
+    else:
+        lista = "; ".join(
+            f"*{fila.titulo}* ({fila.autor})"
+            for fila in inconsistencias.itertuples(index=False)
+        )
+        cantidad = len(inconsistencias)
+        etiqueta = "libro" if cantidad == 1 else "libros"
+        texto_inconsistencias = (
+            f"- Se detectaron **{cantidad} {etiqueta}** con reseñas o valoración distintas "
+            f"entre años ({lista}); para las métricas de libros se usa su última aparición."
+        )
+
     contenido = f"""# Análisis de los libros más vendidos de Amazon (2009–2019)
 
 ## 1. Carga y diagnóstico
@@ -146,6 +164,7 @@ def generar_reporte(
 - Se cargaron **{len(df)} registros** y **{df.shape[1]} columnas** con `pandas.read_csv`.
 - Hay **{int(df.isna().sum().sum())} valores nulos** y **{int(df.duplicated().sum())} duplicados exactos**.
 - Se detectaron **{pares_duplicados} pares repetidos ({len(duplicados)} filas) por título + autor + año** con distinto precio; se consolidan promediando el precio, lo que deja **{apariciones_consolidadas} apariciones libro-año** (documentadas en `output/tablas/02_duplicados_titulo_autor_anio.csv`).
+{texto_inconsistencias}
 - Los rankings de libros usan una fila por título + autor con su última aparición (**{libros_unicos_total} libros únicos**); las métricas de autores, géneros y correlaciones se calculan sobre esas unidades según se indica en cada sección.
 - Se normalizaron espacios y Unicode en títulos/autores, se corrigieron los caracteres de control `U+0085` (dos autores) y `U+0092` (un título) y se unificaron alias de autores.
 - Hay **{int((df['precio'] == 0).sum())} apariciones con precio 0** (**{libros_gratuitos} libros únicos gratuitos**); se informa el precio medio general y el de pago, ambos sobre libros únicos.
@@ -224,6 +243,7 @@ Correlaciones de Pearson y Spearman calculadas sobre libros únicos (última apa
 
 - Los datos representan el top 50 anual de Amazon, no unidades de venta reales.
 - Un libro puede aparecer varios años; las apariciones se consolidan por libro-año y las métricas de libros usan la última aparición.
+- Algunos libros presentan reseñas o valoración distintas entre años; las métricas de libros usan la última aparición.
 - Las reseñas son contadores acumulados por libro; no se suman entre años, por lo que los totales usan la última aparición de cada libro único.
 - Los 3 pares repetidos por título + autor + año con distinto precio se consolidan promediando el precio.
 - Los precios son históricos (2009–2019) y pueden incluir libros gratuitos.
