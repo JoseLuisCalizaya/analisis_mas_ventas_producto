@@ -8,7 +8,7 @@
 - Hay **0 valores nulos** y **0 duplicados exactos**.
 - Se detectaron **3 pares repetidos (6 filas) por título + autor + año** (mismo libro con distinto precio); se conservaron porque representan ediciones/precios distintos del mismo año. Para los rankings de libros únicos se usa una fila por título + autor.
 - Se normalizaron espacios y Unicode en títulos/autores, se corrigieron los caracteres de control `U+0085` (dos autores) y `U+0092` (un título) y se unificaron alias de autores.
-- Hay **12 libros con precio 0**; se informan tanto el precio medio general como el de pago.
+- Hay **12 apariciones con precio 0** (**8 libros únicos gratuitos**); se informan tanto el precio medio general como el de pago.
 
 | metrica | valor |
 | --- | --- |
@@ -36,19 +36,20 @@
 
 | metrica | valor |
 | --- | --- |
-| Registros (apariciones anuales en el top 50) | 550 |
+| Filas del CSV | 550 |
+| Apariciones consolidadas (libro-año) | 547 |
 | Años analizados | 2009–2019 |
 | Libros únicos (título + autor) | 351 |
 | Autores únicos | 246 |
-| Valoración media | 4,62 |
-| Valoración mediana | 4,70 |
-| Reseñas totales | 6.574.305 |
-| Reseñas promedio | 11.953,28 |
-| Reseñas medianas | 8.580,00 |
-| Precio medio | 13,10 |
-| Precio mediano | 11,00 |
-| Precio medio (sin libros gratuitos) | 13,39 |
-| Libros con precio 0 | 12 |
+| Valoración media (libros únicos) | 4,61 |
+| Valoración mediana (libros únicos) | 4,60 |
+| Reseñas totales (última aparición por libro) | 3.435.089 |
+| Reseñas promedio (libros únicos) | 9.786,58 |
+| Reseñas medianas (libros únicos) | 6.310,00 |
+| Precio medio (libros únicos) | 12,98 |
+| Precio mediano (libros únicos) | 11,00 |
+| Precio medio sin libros gratuitos (libros únicos) | 13,29 |
+| Libros gratuitos (precio 0) | 8 |
 
 ## 3. Hallazgos principales
 

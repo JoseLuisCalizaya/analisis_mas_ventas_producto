@@ -93,41 +93,44 @@ def diagnostico(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def calcular_resumen(df: pd.DataFrame) -> pd.DataFrame:
-    """Métricas generales del dataset."""
-    libros_unicos = obtener_libros_unicos(consolidar_apariciones(df))
-    pagados = df[df["precio"] > 0]
+    """Métricas generales sobre libros únicos (última aparición)."""
+    apariciones = consolidar_apariciones(df)
+    libros = obtener_libros_unicos(apariciones)
+    pagados = libros[libros["precio"] > 0]
 
     return pd.DataFrame(
         {
             "metrica": [
-                "Registros (apariciones anuales en el top 50)",
+                "Filas del CSV",
+                "Apariciones consolidadas (libro-año)",
                 "Años analizados",
                 "Libros únicos (título + autor)",
                 "Autores únicos",
-                "Valoración media",
-                "Valoración mediana",
-                "Reseñas totales",
-                "Reseñas promedio",
-                "Reseñas medianas",
-                "Precio medio",
-                "Precio mediano",
-                "Precio medio (sin libros gratuitos)",
-                "Libros con precio 0",
+                "Valoración media (libros únicos)",
+                "Valoración mediana (libros únicos)",
+                "Reseñas totales (última aparición por libro)",
+                "Reseñas promedio (libros únicos)",
+                "Reseñas medianas (libros únicos)",
+                "Precio medio (libros únicos)",
+                "Precio mediano (libros únicos)",
+                "Precio medio sin libros gratuitos (libros únicos)",
+                "Libros gratuitos (precio 0)",
             ],
             "valor": [
                 len(df),
+                len(apariciones),
                 f"{int(df['anio'].min())}–{int(df['anio'].max())}",
-                len(libros_unicos),
-                df["autor"].nunique(),
-                round(df["valoracion"].mean(), 2),
-                round(df["valoracion"].median(), 2),
-                int(df["resenas"].sum()),
-                round(df["resenas"].mean(), 2),
-                round(df["resenas"].median(), 2),
-                round(df["precio"].mean(), 2),
-                round(df["precio"].median(), 2),
+                len(libros),
+                libros["autor"].nunique(),
+                round(libros["valoracion"].mean(), 2),
+                round(libros["valoracion"].median(), 2),
+                int(libros["resenas"].sum()),
+                round(libros["resenas"].mean(), 2),
+                round(libros["resenas"].median(), 2),
+                round(libros["precio"].mean(), 2),
+                round(libros["precio"].median(), 2),
                 round(pagados["precio"].mean(), 2),
-                int((df["precio"] == 0).sum()),
+                int((libros["precio"] == 0).sum()),
             ],
         }
     )

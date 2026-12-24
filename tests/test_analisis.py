@@ -14,6 +14,7 @@ import pytest
 from analisis_amazon import config
 from analisis_amazon.__main__ import main
 from analisis_amazon.analisis import (
+    calcular_resumen,
     consolidar_apariciones,
     diagnostico,
     obtener_libros_unicos,
@@ -116,6 +117,24 @@ def test_diagnostico(datos):
     assert valores["Pares repetidos (título + autor + año)"] == 3
     assert valores["Filas repetidas (título + autor + año)"] == 6
     assert len(duplicados) == 6
+
+
+def test_calcular_resumen_libros_unicos(datos):
+    resumen = calcular_resumen(datos)
+    valores = dict(zip(resumen["metrica"], resumen["valor"]))
+    assert valores["Filas del CSV"] == 550
+    assert valores["Apariciones consolidadas (libro-año)"] == 547
+    assert valores["Libros únicos (título + autor)"] == 351
+    assert valores["Autores únicos"] == 246
+    assert valores["Reseñas totales (última aparición por libro)"] == 3_435_089
+    assert valores["Valoración media (libros únicos)"] == pytest.approx(4.61)
+    assert valores["Valoración mediana (libros únicos)"] == pytest.approx(4.6)
+    assert valores["Reseñas promedio (libros únicos)"] == pytest.approx(9786.58)
+    assert valores["Reseñas medianas (libros únicos)"] == pytest.approx(6310.0)
+    assert valores["Precio medio (libros únicos)"] == pytest.approx(12.98)
+    assert valores["Precio mediano (libros únicos)"] == pytest.approx(11.0)
+    assert valores["Precio medio sin libros gratuitos (libros únicos)"] == pytest.approx(13.29)
+    assert valores["Libros gratuitos (precio 0)"] == 8
 
 
 def test_validar_datos_rechaza_valores_invalidos(datos):

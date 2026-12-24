@@ -1,14 +1,15 @@
 metrica,valor
-Registros (apariciones anuales en el top 50),550
+Filas del CSV,550
+Apariciones consolidadas (libro-año),547
 Años analizados,2009–2019
 Libros únicos (título + autor),351
 Autores únicos,246
-Valoración media,4.62
-Valoración mediana,4.7
-Reseñas totales,6574305
-Reseñas promedio,11953.28
-Reseñas medianas,8580.0
-Precio medio,13.1
-Precio mediano,11.0
-Precio medio (sin libros gratuitos),13.39
-Libros con precio 0,12
+Valoración media (libros únicos),4.61
+Valoración mediana (libros únicos),4.6
+Reseñas totales (última aparición por libro),3435089
+Reseñas promedio (libros únicos),9786.58
+Reseñas medianas (libros únicos),6310.0
+Precio medio (libros únicos),12.98
+Precio mediano (libros únicos),11.0
+Precio medio sin libros gratuitos (libros únicos),13.29
+Libros gratuitos (precio 0),8
