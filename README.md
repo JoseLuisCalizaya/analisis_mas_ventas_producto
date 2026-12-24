@@ -117,3 +117,8 @@ El comando imprime la ruta del informe y de las carpetas de salida. Para ver el 
 - Convertir el análisis en un notebook interactivo (Jupyter) con las mismas celdas explicadas.
 - Añadir un dashboard web o un informe HTML con los gráficos embebidos.
 - Incorporar datos actuales de ventas o precios de otra fuente para comparar tendencias.
+
+## Licencia y fuente de datos
+
+- **Código:** este proyecto se distribuye bajo la licencia [MIT](LICENSE).
+- **Dataset:** «Amazon Top 50 Bestselling Books 2009–2019», disponible en [Kaggle](https://www.kaggle.com/datasets/sootersaalu/amazon-top-50-bestselling-books-2009-2019). Los derechos del conjunto de datos pertenecen a sus autores originales; se incluye en `data/amazon_bestsellers.csv` con fines educativos y de análisis, citando la fuente.
