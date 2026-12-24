@@ -1,5 +1,6 @@
 metrica,valor
-Filas,550
+Filas del CSV,550
+Apariciones consolidadas (libro-año),547
 Columnas,7
 Años,11
 Rango de años,2009–2019
@@ -8,11 +9,12 @@ Autores únicos,246
 Géneros,"Ficción, No ficción"
 Valores nulos,0
 Duplicados exactos,0
-Repetidos título + autor + año,6
-Libros con precio 0,12
+Pares repetidos (título + autor + año),3
+Filas repetidas (título + autor + año),6
+Apariciones con precio 0,12
 Valoración mínima,3.3
 Valoración máxima,4.9
-Precio mínimo,0
-Precio máximo,105
+Precio mínimo,0.0
+Precio máximo,105.0
 Reseñas mínimas,37
 Reseñas máximas,87841

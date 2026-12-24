@@ -39,12 +39,15 @@ def diagnostico(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     duplicados = df[
         df.duplicated(subset=["titulo", "autor", "anio"], keep=False)
     ].sort_values(["titulo", "anio", "precio"])
-    libros_unicos = obtener_libros_unicos(consolidar_apariciones(df))
+    apariciones = consolidar_apariciones(df)
+    libros_unicos = obtener_libros_unicos(apariciones)
+    pares_duplicados = len(duplicados[["titulo", "autor", "anio"]].drop_duplicates())
 
     metricas = pd.DataFrame(
         {
             "metrica": [
-                "Filas",
+                "Filas del CSV",
+                "Apariciones consolidadas (libro-año)",
                 "Columnas",
                 "Años",
                 "Rango de años",
@@ -53,8 +56,9 @@ def diagnostico(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
                 "Géneros",
                 "Valores nulos",
                 "Duplicados exactos",
-                "Repetidos título + autor + año",
-                "Libros con precio 0",
+                "Pares repetidos (título + autor + año)",
+                "Filas repetidas (título + autor + año)",
+                "Apariciones con precio 0",
                 "Valoración mínima",
                 "Valoración máxima",
                 "Precio mínimo",
@@ -64,6 +68,7 @@ def diagnostico(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
             ],
             "valor": [
                 len(df),
+                len(apariciones),
                 df.shape[1],
                 df["anio"].nunique(),
                 f"{int(df['anio'].min())}–{int(df['anio'].max())}",
@@ -72,14 +77,15 @@ def diagnostico(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
                 ", ".join(sorted(df["genero"].unique())),
                 int(df.isna().sum().sum()),
                 int(df.duplicated().sum()),
+                int(pares_duplicados),
                 int(len(duplicados)),
-                int((df["precio"] == 0).sum()),
-                df["valoracion"].min(),
-                df["valoracion"].max(),
-                df["precio"].min(),
-                df["precio"].max(),
-                int(df["resenas"].min()),
-                int(df["resenas"].max()),
+                int((apariciones["precio"] == 0).sum()),
+                apariciones["valoracion"].min(),
+                apariciones["valoracion"].max(),
+                apariciones["precio"].min(),
+                apariciones["precio"].max(),
+                int(apariciones["resenas"].min()),
+                int(apariciones["resenas"].max()),
             ],
         }
     )

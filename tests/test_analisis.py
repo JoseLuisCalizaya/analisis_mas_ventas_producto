@@ -13,7 +13,11 @@ import pytest
 
 from analisis_amazon import config
 from analisis_amazon.__main__ import main
-from analisis_amazon.analisis import consolidar_apariciones, obtener_libros_unicos
+from analisis_amazon.analisis import (
+    consolidar_apariciones,
+    diagnostico,
+    obtener_libros_unicos,
+)
 from analisis_amazon.datos import cargar_datos, validar_datos
 
 
@@ -100,6 +104,18 @@ def test_obtener_libros_unicos(datos):
     assert habitos["anio"].iloc[0] == 2017
     assert habitos["resenas"].iloc[0] == 4725
     assert habitos["valoracion"].iloc[0] == 4.7
+
+
+def test_diagnostico(datos):
+    metricas, duplicados = diagnostico(datos)
+    valores = dict(zip(metricas["metrica"], metricas["valor"]))
+    assert valores["Filas del CSV"] == 550
+    assert valores["Apariciones consolidadas (libro-año)"] == 547
+    assert valores["Libros únicos (título + autor)"] == 351
+    assert valores["Autores únicos"] == 246
+    assert valores["Pares repetidos (título + autor + año)"] == 3
+    assert valores["Filas repetidas (título + autor + año)"] == 6
+    assert len(duplicados) == 6
 
 
 def test_validar_datos_rechaza_valores_invalidos(datos):

@@ -12,7 +12,8 @@
 
 | metrica | valor |
 | --- | --- |
-| Filas | 550 |
+| Filas del CSV | 550 |
+| Apariciones consolidadas (libro-año) | 547 |
 | Columnas | 7 |
 | Años | 11 |
 | Rango de años | 2009–2019 |
@@ -21,12 +22,13 @@
 | Géneros | Ficción, No ficción |
 | Valores nulos | 0 |
 | Duplicados exactos | 0 |
-| Repetidos título + autor + año | 6 |
-| Libros con precio 0 | 12 |
+| Pares repetidos (título + autor + año) | 3 |
+| Filas repetidas (título + autor + año) | 6 |
+| Apariciones con precio 0 | 12 |
 | Valoración mínima | 3,30 |
 | Valoración máxima | 4,90 |
-| Precio mínimo | 0 |
-| Precio máximo | 105 |
+| Precio mínimo | 0,00 |
+| Precio máximo | 105,00 |
 | Reseñas mínimas | 37 |
 | Reseñas máximas | 87.841 |
 
