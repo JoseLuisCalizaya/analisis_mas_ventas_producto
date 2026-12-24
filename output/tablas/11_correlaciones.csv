@@ -1,5 +1,7 @@
-,valoracion,resenas,precio,anio
-valoracion,1.0,-0.002,-0.133,0.242
-resenas,-0.002,1.0,-0.109,0.264
-precio,-0.133,-0.109,1.0,-0.154
-anio,0.242,0.264,-0.154,1.0
+variable_1,variable_2,pearson,spearman
+valoracion,resenas,-0.056,0.107
+valoracion,precio,-0.026,-0.087
+valoracion,anio,0.237,0.281
+resenas,precio,-0.044,-0.062
+resenas,anio,0.317,0.478
+precio,anio,-0.129,-0.183

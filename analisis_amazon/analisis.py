@@ -261,7 +261,21 @@ def calcular_analisis(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
 
     genero_por_anio = pd.crosstab(apariciones["anio"], apariciones["genero"]).reset_index()
 
-    correlaciones = df[["valoracion", "resenas", "precio", "anio"]].corr().round(3)
+    variables_correlacion = ["valoracion", "resenas", "precio", "anio"]
+    pearson = libros_unicos[variables_correlacion].corr().round(3)
+    spearman = libros_unicos[variables_correlacion].corr(method="spearman").round(3)
+    correlaciones = pd.DataFrame(
+        [
+            {
+                "variable_1": variables_correlacion[i],
+                "variable_2": variables_correlacion[j],
+                "pearson": pearson.iloc[i, j],
+                "spearman": spearman.iloc[i, j],
+            }
+            for i in range(len(variables_correlacion))
+            for j in range(i + 1, len(variables_correlacion))
+        ]
+    )
 
     precios_extremos = df[df["precio"] > config.PRECIO_EXTREMO][
         ["titulo", "autor", "anio", "precio", "genero"]

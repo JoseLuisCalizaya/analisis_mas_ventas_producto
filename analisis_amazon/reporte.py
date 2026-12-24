@@ -48,6 +48,16 @@ def tabla_markdown(df: pd.DataFrame) -> str:
     return "\n".join(lineas)
 
 
+def _valor_correlacion(
+    tabla: pd.DataFrame, variable_1: str, variable_2: str, metodo: str
+) -> float:
+    """Obtiene una correlación de la tabla larga sin depender del orden del par."""
+    mascara = (
+        (tabla["variable_1"] == variable_1) & (tabla["variable_2"] == variable_2)
+    ) | ((tabla["variable_1"] == variable_2) & (tabla["variable_2"] == variable_1))
+    return float(tabla.loc[mascara, metodo].iloc[0])
+
+
 def generar_reporte(
     df: pd.DataFrame,
     diagnostico_df: pd.DataFrame,
@@ -60,17 +70,25 @@ def generar_reporte(
     config.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     ruta = config.OUTPUT_DIR / "reporte.md"
 
-    correlacion_precio_rating = tablas["correlaciones"].loc["precio", "valoracion"]
-    correlacion_precio_resenas = tablas["correlaciones"].loc["precio", "resenas"]
+    pearson_precio_rating = _valor_correlacion(
+        tablas["correlaciones"], "precio", "valoracion", "pearson"
+    )
+    spearman_precio_rating = _valor_correlacion(
+        tablas["correlaciones"], "precio", "valoracion", "spearman"
+    )
+    pearson_precio_resenas = _valor_correlacion(
+        tablas["correlaciones"], "precio", "resenas", "pearson"
+    )
+    spearman_precio_resenas = _valor_correlacion(
+        tablas["correlaciones"], "precio", "resenas", "spearman"
+    )
     fila_genero = tablas["por_genero"].set_index("genero")
     top_libro = tablas["top_libros_resenas"].iloc[0]
     top_autor = tablas["autores_apariciones"].iloc[0]
     anio_max_precio = tablas["por_anio"].loc[tablas["por_anio"]["precio_medio"].idxmax()]
     anio_min_precio = tablas["por_anio"].loc[tablas["por_anio"]["precio_medio"].idxmin()]
     anio_max_rating = tablas["por_anio"].loc[tablas["por_anio"]["valoracion_media"].idxmax()]
-    correlaciones_md = (
-        tablas["correlaciones"].reset_index().rename(columns={"index": "variable"})
-    )
+    correlaciones_md = tablas["correlaciones"]
     pares_duplicados = len(
         duplicados[["titulo", "autor", "anio"]].drop_duplicates()
         if not duplicados.empty
@@ -88,8 +106,10 @@ def generar_reporte(
     rating_ficcion = numero_es(float(ficcion["valoracion_media"]), 2)
     rating_no_ficcion = numero_es(float(no_ficcion["valoracion_media"]), 2)
     rating_max_anio = numero_es(float(anio_max_rating["valoracion_media"]), 2)
-    r_precio_rating = numero_es(float(correlacion_precio_rating), 2)
-    r_precio_resenas = numero_es(float(correlacion_precio_resenas), 2)
+    r_precio_rating = numero_es(pearson_precio_rating, 2)
+    rho_precio_rating = numero_es(spearman_precio_rating, 2)
+    r_precio_resenas = numero_es(pearson_precio_resenas, 2)
+    rho_precio_resenas = numero_es(spearman_precio_resenas, 2)
     min_resenas_top = f"{config.MIN_RESENAS_TOP_VALORACION:,}".replace(",", " ")
     libros_gratuitos = int(
         resumen.loc[resumen["metrica"] == "Libros gratuitos (precio 0)", "valor"].iloc[0]
@@ -121,7 +141,7 @@ def generar_reporte(
 - **No ficción** tiene un precio medio más alto (**${precio_no_ficcion}**) que **Ficción** (${precio_ficcion}).
 - El año con mayor precio medio es **{int(anio_max_precio['anio'])}** (${precio_max_anio}) y el de menor precio medio **{int(anio_min_precio['anio'])}** (${precio_min_anio}).
 - La valoración media más alta se registra en **{int(anio_max_rating['anio'])}** ({rating_max_anio}).
-- Las correlaciones son débiles: precio–valoración **r = {r_precio_rating}** y precio–reseñas **r = {r_precio_resenas}**; no se puede afirmar causalidad.
+- Las correlaciones sobre libros únicos son débiles: precio–valoración Pearson **r = {r_precio_rating}** y Spearman **ρ = {rho_precio_rating}**; precio–reseñas Pearson **r = {r_precio_resenas}** y Spearman **ρ = {rho_precio_resenas}**; no se puede afirmar causalidad.
 
 ## 4. Top libros por reseñas
 
@@ -154,6 +174,8 @@ Cada fila corresponde a las apariciones consolidadas (libro-año) de ese año; l
 {tabla_markdown(tablas['por_anio'])}
 
 ## 9. Correlaciones
+
+Correlaciones de Pearson y Spearman calculadas sobre libros únicos (última aparición).
 
 {tabla_markdown(correlaciones_md)}
 

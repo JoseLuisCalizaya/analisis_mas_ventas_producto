@@ -31,7 +31,7 @@ def main() -> None:
     guardar_tabla(tablas["por_genero"], "08_resumen_por_genero.csv")
     guardar_tabla(tablas["por_anio"], "09_resumen_por_anio.csv")
     guardar_tabla(tablas["genero_por_anio"], "10_genero_por_anio.csv")
-    guardar_tabla(tablas["correlaciones"], "11_correlaciones.csv", index=True)
+    guardar_tabla(tablas["correlaciones"], "11_correlaciones.csv")
     guardar_tabla(tablas["precios_extremos"], "12_precios_extremos.csv")
 
     graficos = generar_graficos(df, tablas)

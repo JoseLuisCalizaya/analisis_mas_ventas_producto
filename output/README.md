@@ -19,7 +19,7 @@ Este directorio contiene las salidas generadas por `python3 -m analisis_amazon` 
 | [08_resumen_por_genero.csv](tablas/08_resumen_por_genero.csv) | Apariciones, libros únicos, valoración, reseñas y precios por género. | 7. Comparativa por género |
 | [09_resumen_por_anio.csv](tablas/09_resumen_por_anio.csv) | Apariciones, libros únicos, valoración, reseñas y precios por año. | 8. Evolución por año |
 | [10_genero_por_anio.csv](tablas/10_genero_por_anio.csv) | Conteo de apariciones por género y año (tabla cruzada). | No incluida en el informe |
-| [11_correlaciones.csv](tablas/11_correlaciones.csv) | Matriz de correlaciones de Pearson entre valoración, reseñas, precio y año. | 9. Correlaciones |
+| [11_correlaciones.csv](tablas/11_correlaciones.csv) | Correlaciones de Pearson y Spearman por par de variables (libros únicos). | 9. Correlaciones |
 | [12_precios_extremos.csv](tablas/12_precios_extremos.csv) | Libros con precio superior a 50 USD. | No incluida en el informe |
 
 ## Gráficos (`graficos/`)

@@ -273,6 +273,42 @@ def test_por_anio_y_genero_por_anio(datos):
     assert fila_2014["Ficción"] + fila_2014["No ficción"] == 48
 
 
+def test_correlaciones(datos):
+    tablas = calcular_analisis(datos)
+    correlaciones = tablas["correlaciones"]
+    assert list(correlaciones.columns) == [
+        "variable_1",
+        "variable_2",
+        "pearson",
+        "spearman",
+    ]
+    assert len(correlaciones) == 6
+    pares = set(zip(correlaciones["variable_1"], correlaciones["variable_2"]))
+    assert pares == {
+        ("valoracion", "resenas"),
+        ("valoracion", "precio"),
+        ("valoracion", "anio"),
+        ("resenas", "precio"),
+        ("resenas", "anio"),
+        ("precio", "anio"),
+    }
+    libros = obtener_libros_unicos(consolidar_apariciones(datos))
+    columnas = ["valoracion", "resenas", "precio", "anio"]
+    esperado_pearson = libros[columnas].corr().round(3)
+    esperado_spearman = libros[columnas].corr(method="spearman").round(3)
+    for fila in correlaciones.itertuples(index=False):
+        assert fila.pearson == pytest.approx(
+            esperado_pearson.loc[fila.variable_1, fila.variable_2]
+        )
+        assert fila.spearman == pytest.approx(
+            esperado_spearman.loc[fila.variable_1, fila.variable_2]
+        )
+    por_par = correlaciones.set_index(["variable_1", "variable_2"])
+    assert por_par.loc[("valoracion", "precio"), "pearson"] == pytest.approx(-0.026)
+    assert por_par.loc[("valoracion", "precio"), "spearman"] == pytest.approx(-0.087)
+    assert por_par.loc[("resenas", "anio"), "spearman"] == pytest.approx(0.478)
+
+
 def test_validar_datos_rechaza_valores_invalidos(datos):
     with pytest.raises(ValueError, match="valoracion"):
         invalido = datos.copy()
@@ -314,3 +350,5 @@ def test_generacion_de_artefactos(tmp_path, monkeypatch):
     assert (output / "reporte.md").is_file()
     assert len(list(tablas.glob("*.csv"))) == 12
     assert len(list(graficos.glob("*.png"))) == 7
+    encabezado = (tablas / "11_correlaciones.csv").read_text(encoding="utf-8").splitlines()[0]
+    assert encabezado == "variable_1,variable_2,pearson,spearman"

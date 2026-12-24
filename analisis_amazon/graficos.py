@@ -154,7 +154,12 @@ def generar_graficos(df: pd.DataFrame, tablas: dict[str, pd.DataFrame]) -> list[
         alpha=0.65,
         ax=ax,
     )
-    r = tablas["correlaciones"].loc["precio", "valoracion"]
+    correlaciones = tablas["correlaciones"]
+    fila = correlaciones[
+        (correlaciones["variable_1"] == "valoracion")
+        & (correlaciones["variable_2"] == "precio")
+    ].iloc[0]
+    r = fila["pearson"]
     ax.set_title(f"Precio vs valoración (correlación r = {r:.2f})")
     ax.set_xlabel("Precio (USD)")
     ax.set_ylabel("Valoración media")

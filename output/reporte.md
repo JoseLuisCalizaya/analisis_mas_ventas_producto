@@ -59,7 +59,7 @@
 - **No ficción** tiene un precio medio más alto (**$13,71**) que **Ficción** ($12,12).
 - El año con mayor precio medio es **2009** ($15,40) y el de menor precio medio **2019** ($10,08).
 - La valoración media más alta se registra en **2019** (4,74).
-- Las correlaciones son débiles: precio–valoración **r = -0,13** y precio–reseñas **r = -0,11**; no se puede afirmar causalidad.
+- Las correlaciones sobre libros únicos son débiles: precio–valoración Pearson **r = -0,03** y Spearman **ρ = -0,09**; precio–reseñas Pearson **r = -0,04** y Spearman **ρ = -0,06**; no se puede afirmar causalidad.
 
 ## 4. Top libros por reseñas
 
@@ -152,12 +152,16 @@ Cada fila corresponde a las apariciones consolidadas (libro-año) de ese año; l
 
 ## 9. Correlaciones
 
-| variable | valoracion | resenas | precio | anio |
-| --- | --- | --- | --- | --- |
-| valoracion | 1,00 | 0,00 | -0,13 | 0,24 |
-| resenas | 0,00 | 1,00 | -0,11 | 0,26 |
-| precio | -0,13 | -0,11 | 1,00 | -0,15 |
-| anio | 0,24 | 0,26 | -0,15 | 1,00 |
+Correlaciones de Pearson y Spearman calculadas sobre libros únicos (última aparición).
+
+| variable_1 | variable_2 | pearson | spearman |
+| --- | --- | --- | --- |
+| valoracion | resenas | -0,06 | 0,11 |
+| valoracion | precio | -0,03 | -0,09 |
+| valoracion | anio | 0,24 | 0,28 |
+| resenas | precio | -0,04 | -0,06 |
+| resenas | anio | 0,32 | 0,48 |
+| precio | anio | -0,13 | -0,18 |
 
 ## 10. Gráficos
 
