@@ -14,16 +14,24 @@ El script `analisis.py` carga el CSV, valida y limpia los datos, calcula métric
 ## Estructura
 
 ```text
-ventasAmazon/
+analisis_mas_ventas_producto/
+├── .github/
+│   └── workflows/
+│       └── ci.yml              # CI: ejecuta el análisis y los tests en push/PR
 ├── data/
 │   └── amazon_bestsellers.csv
+├── output/                     # artefactos generados por analisis.py
+│   ├── README.md               # índice de tablas y gráficos
+│   ├── reporte.md              # informe principal
+│   ├── tablas/                 # 12 tablas CSV con los resultados
+│   └── graficos/               # 7 gráficos PNG
+├── tests/
+│   └── test_analisis.py        # pruebas de invariantes
+├── .gitignore
 ├── analisis.py
-├── requirements.txt
+├── LICENSE
 ├── README.md
-└── output/
-    ├── reporte.md
-    ├── tablas/          # 12 tablas CSV con los resultados
-    └── graficos/        # 7 gráficos PNG
+└── requirements.txt
 ```
 
 ## Requisitos y ejecución
