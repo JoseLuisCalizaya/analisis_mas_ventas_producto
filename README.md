@@ -34,6 +34,21 @@ analisis_mas_ventas_producto/
 └── requirements.txt
 ```
 
+## Salidas generadas (`output/`)
+
+El contenido de `output/` se genera automáticamente a partir de `data/amazon_bestsellers.csv`:
+
+- `output/reporte.md`: informe principal con las tablas y los gráficos embebidos.
+- `output/tablas/`: 12 archivos CSV con los resultados del análisis.
+- `output/graficos/`: 7 gráficos PNG.
+- `output/README.md`: índice estático que describe cada artefacto.
+
+Estos artefactos se versionan deliberadamente para poder consultar el informe y los gráficos directamente desde GitHub. No deben editarse a mano: `reporte.md`, `tablas/` y `graficos/` se sobrescriben al ejecutar `python3 analisis.py`. Para actualizarlos, modifica el script o el CSV de entrada y regenera todo con:
+
+```bash
+python3 analisis.py
+```
+
 ## Requisitos y ejecución
 
 Requiere Python 3.10 o superior (probado con Python 3.14).
