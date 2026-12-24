@@ -62,31 +62,31 @@
 
 | titulo | autor | valoracion | resenas | precio | anio | genero |
 | --- | --- | --- | --- | --- | --- | --- |
-| Where the Crawdads Sing | Delia Owens | 4,80 | 87.841 | 15 | 2019 | Ficción |
-| The Girl on the Train | Paula Hawkins | 4,10 | 79.446 | 18 | 2015 | Ficción |
-| Becoming | Michelle Obama | 4,80 | 61.133 | 11 | 2018 | No ficción |
-| Gone Girl | Gillian Flynn | 4,00 | 57.271 | 10 | 2012 | Ficción |
-| The Fault in Our Stars | John Green | 4,70 | 50.482 | 13 | 2012 | Ficción |
-| The Nightingale: A Novel | Kristin Hannah | 4,80 | 49.288 | 11 | 2015 | Ficción |
-| Fifty Shades of Grey: Book One of the Fifty Shades Trilogy (Fifty Shades of Grey Series) | E L James | 3,80 | 47.265 | 14 | 2012 | Ficción |
-| The Martian | Andy Weir | 4,70 | 39.459 | 9 | 2015 | Ficción |
-| All the Light We Cannot See | Anthony Doerr | 4,60 | 36.348 | 14 | 2014 | Ficción |
-| The Alchemist | Paulo Coelho | 4,70 | 35.799 | 39 | 2014 | Ficción |
+| Where the Crawdads Sing | Delia Owens | 4,80 | 87.841 | 15,00 | 2019 | Ficción |
+| The Girl on the Train | Paula Hawkins | 4,10 | 79.446 | 7,00 | 2016 | Ficción |
+| Becoming | Michelle Obama | 4,80 | 61.133 | 11,00 | 2019 | No ficción |
+| Gone Girl | Gillian Flynn | 4,00 | 57.271 | 9,00 | 2014 | Ficción |
+| The Fault in Our Stars | John Green | 4,70 | 50.482 | 10,00 | 2014 | Ficción |
+| The Nightingale: A Novel | Kristin Hannah | 4,80 | 49.288 | 11,00 | 2016 | Ficción |
+| Fifty Shades of Grey: Book One of the Fifty Shades Trilogy (Fifty Shades of Grey Series) | E L James | 3,80 | 47.265 | 14,00 | 2013 | Ficción |
+| The Martian | Andy Weir | 4,70 | 39.459 | 9,00 | 2015 | Ficción |
+| All the Light We Cannot See | Anthony Doerr | 4,60 | 36.348 | 14,00 | 2015 | Ficción |
+| The Alchemist | Paulo Coelho | 4,70 | 35.799 | 39,00 | 2014 | Ficción |
 
 ## 5. Top libros mejor valorados (mínimo 10 000 reseñas)
 
 | titulo | autor | valoracion | resenas | precio | anio | genero |
 | --- | --- | --- | --- | --- | --- | --- |
-| Oh, the Places You'll Go! | Dr. Seuss | 4,90 | 21.834 | 8 | 2012 | Ficción |
-| Harry Potter and the Chamber of Secrets: The Illustrated Edition (Harry Potter, Book 2) | J.K. Rowling | 4,90 | 19.622 | 30 | 2016 | Ficción |
-| Jesus Calling: Enjoying Peace in His Presence (with Scripture References) | Sarah Young | 4,90 | 19.576 | 8 | 2011 | No ficción |
-| The Very Hungry Caterpillar | Eric Carle | 4,90 | 19.546 | 5 | 2013 | Ficción |
-| Brown Bear, Brown Bear, What Do You See? | Bill Martin Jr. | 4,90 | 14.344 | 5 | 2017 | Ficción |
-| Dog Man: Fetch-22: From the Creator of Captain Underpants (Dog Man #8) | Dav Pilkey | 4,90 | 12.619 | 8 | 2019 | Ficción |
-| Last Week Tonight with John Oliver Presents A Day in the Life of Marlon Bundo (Better Bundo Book, LGBT Children’s Book) | Jill Twiss | 4,90 | 11.881 | 13 | 2018 | Ficción |
-| Harry Potter and the Sorcerer's Stone: The Illustrated Edition (Harry Potter, Book 1) | J.K. Rowling | 4,90 | 10.052 | 22 | 2016 | Ficción |
-| Where the Crawdads Sing | Delia Owens | 4,80 | 87.841 | 15 | 2019 | Ficción |
-| Becoming | Michelle Obama | 4,80 | 61.133 | 11 | 2018 | No ficción |
+| Oh, the Places You'll Go! | Dr. Seuss | 4,90 | 21.834 | 8,00 | 2019 | Ficción |
+| Harry Potter and the Chamber of Secrets: The Illustrated Edition (Harry Potter, Book 2) | J.K. Rowling | 4,90 | 19.622 | 30,00 | 2016 | Ficción |
+| Jesus Calling: Enjoying Peace in His Presence (with Scripture References) | Sarah Young | 4,90 | 19.576 | 8,00 | 2016 | No ficción |
+| The Very Hungry Caterpillar | Eric Carle | 4,90 | 19.546 | 5,00 | 2019 | Ficción |
+| Brown Bear, Brown Bear, What Do You See? | Bill Martin Jr. | 4,90 | 14.344 | 5,00 | 2019 | Ficción |
+| Dog Man: Fetch-22: From the Creator of Captain Underpants (Dog Man #8) | Dav Pilkey | 4,90 | 12.619 | 8,00 | 2019 | Ficción |
+| Last Week Tonight with John Oliver Presents A Day in the Life of Marlon Bundo (Better Bundo Book, LGBT Children’s Book) | Jill Twiss | 4,90 | 11.881 | 13,00 | 2018 | Ficción |
+| Harry Potter and the Sorcerer's Stone: The Illustrated Edition (Harry Potter, Book 1) | J.K. Rowling | 4,90 | 10.052 | 22,00 | 2016 | Ficción |
+| Where the Crawdads Sing | Delia Owens | 4,80 | 87.841 | 15,00 | 2019 | Ficción |
+| Becoming | Michelle Obama | 4,80 | 61.133 | 11,00 | 2019 | No ficción |
 
 ## 6. Autores destacados
 

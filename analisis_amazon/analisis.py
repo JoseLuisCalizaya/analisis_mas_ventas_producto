@@ -25,14 +25,21 @@ def consolidar_apariciones(df: pd.DataFrame) -> pd.DataFrame:
     return consolidado[columnas]
 
 
+def obtener_libros_unicos(apariciones: pd.DataFrame) -> pd.DataFrame:
+    """Devuelve una fila por libro (título + autor) con su última aparición."""
+    return (
+        apariciones.sort_values(["titulo", "autor", "anio"])
+        .drop_duplicates(subset=["titulo", "autor"], keep="last")
+        .reset_index(drop=True)
+    )
+
+
 def diagnostico(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Devuelve métricas de calidad y las filas repetidas por título/autor/año."""
     duplicados = df[
         df.duplicated(subset=["titulo", "autor", "anio"], keep=False)
     ].sort_values(["titulo", "anio", "precio"])
-    libros_unicos = df.sort_values(["titulo", "autor", "anio"]).drop_duplicates(
-        subset=["titulo", "autor"]
-    )
+    libros_unicos = obtener_libros_unicos(consolidar_apariciones(df))
 
     metricas = pd.DataFrame(
         {
@@ -81,9 +88,7 @@ def diagnostico(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 def calcular_resumen(df: pd.DataFrame) -> pd.DataFrame:
     """Métricas generales del dataset."""
-    libros_unicos = df.sort_values(["titulo", "autor", "anio"]).drop_duplicates(
-        subset=["titulo", "autor"]
-    )
+    libros_unicos = obtener_libros_unicos(consolidar_apariciones(df))
     pagados = df[df["precio"] > 0]
 
     return pd.DataFrame(
@@ -124,9 +129,8 @@ def calcular_resumen(df: pd.DataFrame) -> pd.DataFrame:
 
 def calcular_analisis(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
     """Calcula las tablas de análisis por libros, autores, géneros y años."""
-    libros_unicos = df.sort_values(["titulo", "autor", "anio"]).drop_duplicates(
-        subset=["titulo", "autor"]
-    )
+    apariciones = consolidar_apariciones(df)
+    libros_unicos = obtener_libros_unicos(apariciones)
 
     top_libros_resenas = libros_unicos.nlargest(config.TOP_N, "resenas")[
         ["titulo", "autor", "valoracion", "resenas", "precio", "anio", "genero"]

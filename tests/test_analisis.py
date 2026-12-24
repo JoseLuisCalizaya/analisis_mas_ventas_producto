@@ -13,7 +13,7 @@ import pytest
 
 from analisis_amazon import config
 from analisis_amazon.__main__ import main
-from analisis_amazon.analisis import consolidar_apariciones
+from analisis_amazon.analisis import consolidar_apariciones, obtener_libros_unicos
 from analisis_amazon.datos import cargar_datos, validar_datos
 
 
@@ -88,6 +88,18 @@ def test_consolidar_apariciones(datos):
         apariciones["titulo"].str.startswith("Unbroken") & (apariciones["anio"] == 2014)
     ]
     assert unbroken["precio"].iloc[0] == 14.5
+
+
+def test_obtener_libros_unicos(datos):
+    apariciones = consolidar_apariciones(datos)
+    libros = obtener_libros_unicos(apariciones)
+    assert len(libros) == 351
+    assert not libros.duplicated(subset=["titulo", "autor"]).any()
+    assert libros["anio"].max() == 2019
+    habitos = libros[libros["titulo"].str.startswith("The 7 Habits")]
+    assert habitos["anio"].iloc[0] == 2017
+    assert habitos["resenas"].iloc[0] == 4725
+    assert habitos["valoracion"].iloc[0] == 4.7
 
 
 def test_validar_datos_rechaza_valores_invalidos(datos):
