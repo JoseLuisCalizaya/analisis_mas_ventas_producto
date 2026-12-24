@@ -190,31 +190,51 @@ def calcular_analisis(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
         .reset_index(drop=True)
     )
 
+    apariciones_genero = (
+        apariciones.groupby("genero", as_index=False)
+        .size()
+        .rename(columns={"size": "apariciones"})
+    )
+    apariciones_genero["porcentaje"] = (
+        apariciones_genero["apariciones"] / len(apariciones) * 100
+    ).round(1)
+    libros_genero = libros_unicos.groupby("genero", as_index=False).agg(
+        libros_unicos=("titulo", "size"),
+        valoracion_media=("valoracion", "mean"),
+        valoracion_mediana=("valoracion", "median"),
+        resenas_promedio=("resenas", "mean"),
+        resenas_totales=("resenas", "sum"),
+        precio_medio=("precio", "mean"),
+        precio_mediano=("precio", "median"),
+    )
     por_genero = (
-        df.groupby("genero", as_index=False)
-        .agg(
-            apariciones=("titulo", "size"),
-            libros_unicos=("titulo", "nunique"),
-            valoracion_media=("valoracion", "mean"),
-            valoracion_mediana=("valoracion", "median"),
-            resenas_promedio=("resenas", "mean"),
-            resenas_totales=("resenas", "sum"),
-            precio_medio=("precio", "mean"),
-            precio_mediano=("precio", "median"),
-        )
+        apariciones_genero.merge(libros_genero, on="genero", how="left")
+        .loc[
+            :,
+            [
+                "genero",
+                "porcentaje",
+                "apariciones",
+                "libros_unicos",
+                "valoracion_media",
+                "valoracion_mediana",
+                "resenas_promedio",
+                "resenas_totales",
+                "precio_medio",
+                "precio_mediano",
+            ],
+        ]
         .sort_values("apariciones", ascending=False)
-    )
-    por_genero.insert(
-        1, "porcentaje", (por_genero["apariciones"] / len(df) * 100).round(1)
-    )
-    por_genero = por_genero.round(
-        {
-            "valoracion_media": 2,
-            "valoracion_mediana": 2,
-            "resenas_promedio": 2,
-            "precio_medio": 2,
-            "precio_mediano": 2,
-        }
+        .round(
+            {
+                "valoracion_media": 2,
+                "valoracion_mediana": 2,
+                "resenas_promedio": 2,
+                "precio_medio": 2,
+                "precio_mediano": 2,
+            }
+        )
+        .reset_index(drop=True)
     )
 
     por_anio = (

@@ -213,6 +213,39 @@ def test_autores_resenas(datos):
     assert autores["resenas_totales"].is_monotonic_decreasing
 
 
+def test_por_genero(datos):
+    tablas = calcular_analisis(datos)
+    tabla = tablas["por_genero"]
+    assert list(tabla.columns) == [
+        "genero",
+        "porcentaje",
+        "apariciones",
+        "libros_unicos",
+        "valoracion_media",
+        "valoracion_mediana",
+        "resenas_promedio",
+        "resenas_totales",
+        "precio_medio",
+        "precio_mediano",
+    ]
+    genero = tabla.set_index("genero")
+    assert genero["apariciones"].sum() == 547
+    assert genero["porcentaje"].sum() == pytest.approx(100.0)
+    assert genero.loc["No ficción", "apariciones"] == 309
+    assert genero.loc["No ficción", "porcentaje"] == pytest.approx(56.5)
+    assert genero.loc["No ficción", "libros_unicos"] == 191
+    assert genero.loc["No ficción", "resenas_totales"] == 1_337_318
+    assert genero.loc["No ficción", "precio_medio"] == pytest.approx(13.71)
+    assert genero.loc["No ficción", "valoracion_media"] == pytest.approx(4.6)
+    assert genero.loc["Ficción", "apariciones"] == 238
+    assert genero.loc["Ficción", "porcentaje"] == pytest.approx(43.5)
+    assert genero.loc["Ficción", "libros_unicos"] == 160
+    assert genero.loc["Ficción", "resenas_totales"] == 2_097_771
+    assert genero.loc["Ficción", "precio_medio"] == pytest.approx(12.12)
+    assert genero.loc["Ficción", "valoracion_media"] == pytest.approx(4.62)
+    assert genero["resenas_totales"].sum() == 3_435_089
+
+
 def test_validar_datos_rechaza_valores_invalidos(datos):
     with pytest.raises(ValueError, match="valoracion"):
         invalido = datos.copy()

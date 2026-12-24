@@ -143,6 +143,8 @@ def generar_reporte(
 
 ## 7. Comparativa por género
 
+Las apariciones y su porcentaje se calculan sobre apariciones consolidadas (libro-año); valoración, reseñas y precios, sobre libros únicos (última aparición).
+
 {tabla_markdown(tablas['por_genero'])}
 
 ## 8. Evolución por año

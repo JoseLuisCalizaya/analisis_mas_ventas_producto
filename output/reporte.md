@@ -55,8 +55,8 @@
 
 - El libro con más reseñas es **Where the Crawdads Sing** de **Delia Owens**, con **87.841 reseñas** y valoración **4,80**.
 - El autor con más apariciones anuales es **Jeff Kinney**, con **12 apariciones** en el top 50.
-- **Ficción** concentra **240 apariciones (43,6%)** y una valoración media de **4,65**, frente a **No ficción** con 310 apariciones y valoración media 4,60.
-- **No ficción** tiene un precio medio más alto (**$14,84**) que **Ficción** ($10,85).
+- **Ficción** concentra **238 apariciones (43,5%)** y una valoración media de **4,62**, frente a **No ficción** con 309 apariciones y valoración media 4,60.
+- **No ficción** tiene un precio medio más alto (**$13,71**) que **Ficción** ($12,12).
 - El año con mayor precio medio es **2009** ($15,40) y el de menor precio medio **2019** ($10,08).
 - La valoración media más alta se registra en **2019** (4,74).
 - Las correlaciones son débiles: precio–valoración **r = -0,13** y precio–reseñas **r = -0,11**; no se puede afirmar causalidad.
@@ -125,10 +125,12 @@
 
 ## 7. Comparativa por género
 
+Las apariciones y su porcentaje se calculan sobre apariciones consolidadas (libro-año); valoración, reseñas y precios, sobre libros únicos (última aparición).
+
 | genero | porcentaje | apariciones | libros_unicos | valoracion_media | valoracion_mediana | resenas_promedio | resenas_totales | precio_medio | precio_mediano |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| No ficción | 56,4 | 310 | 191 | 4,60 | 4,60 | 9.065,15 | 2.810.195 | 14,84 | 12,00 |
-| Ficción | 43,6 | 240 | 160 | 4,65 | 4,70 | 15.683,79 | 3.764.110 | 10,85 | 9,00 |
+| No ficción | 56,5 | 309 | 191 | 4,60 | 4,60 | 7.001,66 | 1.337.318 | 13,71 | 12,00 |
+| Ficción | 43,5 | 238 | 160 | 4,62 | 4,70 | 13.111,07 | 2.097.771 | 12,12 | 10,00 |
 
 ## 8. Evolución por año
 
