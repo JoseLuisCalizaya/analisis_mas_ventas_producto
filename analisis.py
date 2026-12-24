@@ -1,7 +1,6 @@
 
 from __future__ import annotations
 
-import shutil
 from pathlib import Path
 
 import matplotlib
@@ -13,71 +12,8 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 
-BASE_DIR = Path(__file__).resolve().parent
-DATA_PATH = BASE_DIR / "data" / "amazon_bestsellers.csv"
-OUTPUT_DIR = BASE_DIR / "output"
-TABLES_DIR = OUTPUT_DIR / "tablas"
-FIGURES_DIR = OUTPUT_DIR / "graficos"
-
-RENOMBRAR_COLUMNAS = {
-    "Name": "titulo",
-    "Author": "autor",
-    "User Rating": "valoracion",
-    "Reviews": "resenas",
-    "Price": "precio",
-    "Year": "anio",
-    "Genre": "genero",
-}
-
-GENEROS_ES = {
-    "Fiction": "Ficción",
-    "Non Fiction": "No ficción",
-}
-
-
-def cargar_datos(ruta: Path = DATA_PATH) -> pd.DataFrame:
-    """Carga el CSV, renombra columnas y normaliza textos básicos."""
-    if not ruta.exists():
-        raise FileNotFoundError(
-            f"No se encontró el archivo {ruta}. Descarga el dataset de Kaggle o "
-            "colócalo en data/amazon_bestsellers.csv."
-        )
-
-    df = pd.read_csv(ruta)
-    df = df.rename(columns=RENOMBRAR_COLUMNAS)
-
-    columnas_esperadas = ["titulo", "autor", "valoracion", "resenas", "precio", "anio", "genero"]
-    faltantes = [col for col in columnas_esperadas if col not in df.columns]
-    if faltantes:
-        raise ValueError(f"Faltan columnas en el CSV: {', '.join(faltantes)}")
-
-    # El dataset original trae el carácter de control U+0085 en dos autores
-    # (artefacto de codificación); se sustituye por puntos suspensivos.
-    df["autor"] = (
-        df["autor"]
-        .astype(str)
-        .str.replace("\x85", "…", regex=False)
-        .str.replace(r"\s+", " ", regex=True)
-        .str.strip()
-    )
-    df["titulo"] = (
-        df["titulo"].astype(str).str.replace(r"\s+", " ", regex=True).str.strip()
-    )
-    df["genero"] = df["genero"].astype(str).str.strip().map(GENEROS_ES).fillna(df["genero"])
-    df["valoracion"] = pd.to_numeric(df["valoracion"], errors="coerce")
-    df["resenas"] = pd.to_numeric(df["resenas"], errors="coerce").astype("Int64")
-    df["precio"] = pd.to_numeric(df["precio"], errors="coerce")
-    df["anio"] = pd.to_numeric(df["anio"], errors="coerce").astype("Int64")
-
-    return df[columnas_esperadas]
-
-
-def guardar_tabla(df: pd.DataFrame, nombre: str, index: bool = False) -> Path:
-    """Guarda una tabla en CSV dentro de output/tablas/."""
-    TABLES_DIR.mkdir(parents=True, exist_ok=True)
-    ruta = TABLES_DIR / nombre
-    df.to_csv(ruta, index=index, encoding="utf-8")
-    return ruta
+from analisis_amazon import config
+from analisis_amazon.datos import cargar_datos, guardar_tabla, limpiar_salidas
 
 
 def numero_es(valor: float | int, decimales: int = 2) -> str:
@@ -350,10 +286,10 @@ def generar_graficos(df: pd.DataFrame, tablas: dict[str, pd.DataFrame]) -> list[
     naranja = "#d97706"
     colores_genero = {"Ficción": azul, "No ficción": naranja}
     rutas: list[Path] = []
-    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
     def guardar(fig: plt.Figure, nombre: str) -> None:
-        ruta = FIGURES_DIR / nombre
+        ruta = config.FIGURES_DIR / nombre
         fig.savefig(ruta, dpi=150, bbox_inches="tight")
         plt.close(fig)
         rutas.append(ruta)
@@ -495,8 +431,8 @@ def generar_reporte(
     graficos: list[Path],
 ) -> Path:
     """Escribe un informe Markdown con los resultados principales."""
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    ruta = OUTPUT_DIR / "reporte.md"
+    config.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    ruta = config.OUTPUT_DIR / "reporte.md"
 
     correlacion_precio_rating = tablas["correlaciones"].loc["precio", "valoracion"]
     correlacion_precio_resenas = tablas["correlaciones"].loc["precio", "resenas"]
@@ -621,13 +557,6 @@ python3 analisis.py
     return ruta
 
 
-def limpiar_salidas() -> None:
-    """Vacía las carpetas de tablas y gráficos para evitar archivos huérfanos."""
-    for directorio in (TABLES_DIR, FIGURES_DIR):
-        if directorio.exists():
-            shutil.rmtree(directorio)
-
-
 def main() -> None:
     df = cargar_datos()
     diagnostico_df, duplicados = diagnostico(df)
@@ -654,8 +583,8 @@ def main() -> None:
 
     print(f"Análisis completado: {len(df)} registros, {len(graficos)} gráficos.")
     print(f"Informe: {reporte}")
-    print(f"Tablas: {TABLES_DIR}")
-    print(f"Gráficos: {FIGURES_DIR}")
+    print(f"Tablas: {config.TABLES_DIR}")
+    print(f"Gráficos: {config.FIGURES_DIR}")
 
 
 if __name__ == "__main__":
