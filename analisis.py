@@ -1,6 +1,7 @@
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 
 import matplotlib
@@ -620,11 +621,20 @@ python3 analisis.py
     return ruta
 
 
+def limpiar_salidas() -> None:
+    """Vacía las carpetas de tablas y gráficos para evitar archivos huérfanos."""
+    for directorio in (TABLES_DIR, FIGURES_DIR):
+        if directorio.exists():
+            shutil.rmtree(directorio)
+
+
 def main() -> None:
     df = cargar_datos()
     diagnostico_df, duplicados = diagnostico(df)
     resumen = calcular_resumen(df)
     tablas = calcular_analisis(df)
+
+    limpiar_salidas()
 
     guardar_tabla(diagnostico_df, "01_diagnostico.csv")
     guardar_tabla(duplicados, "02_duplicados_titulo_autor_anio.csv")
