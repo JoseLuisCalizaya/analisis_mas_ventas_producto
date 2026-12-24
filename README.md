@@ -1,5 +1,7 @@
 # Análisis de los libros más vendidos de Amazon (2009–2019)
 
+[![CI](https://github.com/JoseLuisCalizaya/analisis_mas_ventas_producto/actions/workflows/ci.yml/badge.svg)](https://github.com/JoseLuisCalizaya/analisis_mas_ventas_producto/actions/workflows/ci.yml)
+
 Proyecto de análisis exploratorio de datos con **pandas** sobre el dataset clásico de **Amazon Top 50 Bestselling Books 2009–2019** de Kaggle.
 
 El script `analisis.py` carga el CSV, valida y limpia los datos, calcula métricas por libro, autor, género y año, genera gráficos y produce un informe en Markdown con las tablas principales.
