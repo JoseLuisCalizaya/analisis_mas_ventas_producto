@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pandas as pd
+from scipy import stats
 
 from analisis_amazon import config
 
@@ -169,14 +170,35 @@ def calcular_analisis(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
         .reset_index(drop=True)
     )
 
+    media_global = libros_unicos["valoracion"].mean()
+    peso_prior = config.MIN_RESENAS_TOP_VALORACION
+    candidatos_valoracion = libros_unicos[
+        libros_unicos["resenas"] >= config.MIN_RESENAS_TOP_VALORACION
+    ].copy()
+    candidatos_valoracion["valoracion_ponderada"] = (
+        candidatos_valoracion["resenas"] * candidatos_valoracion["valoracion"]
+        + peso_prior * media_global
+    ) / (candidatos_valoracion["resenas"] + peso_prior)
     top_libros_valoracion = (
-        libros_unicos[libros_unicos["resenas"] >= config.MIN_RESENAS_TOP_VALORACION]
-        .sort_values(
-            ["valoracion", "resenas", "autor", "titulo"],
-            ascending=[False, False, True, True],
+        candidatos_valoracion.sort_values(
+            ["valoracion_ponderada", "valoracion", "resenas", "autor", "titulo"],
+            ascending=[False, False, False, True, True],
         )
         .head(config.TOP_N)
-        .loc[:, ["titulo", "autor", "valoracion", "resenas", "precio", "anio", "genero"]]
+        .loc[
+            :,
+            [
+                "titulo",
+                "autor",
+                "valoracion",
+                "valoracion_ponderada",
+                "resenas",
+                "precio",
+                "anio",
+                "genero",
+            ],
+        ]
+        .round({"valoracion_ponderada": 3})
         .reset_index(drop=True)
     )
 
@@ -286,20 +308,26 @@ def calcular_analisis(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
     genero_por_anio = pd.crosstab(apariciones["anio"], apariciones["genero"]).reset_index()
 
     variables_correlacion = ["valoracion", "resenas", "precio", "anio"]
-    pearson = libros_unicos[variables_correlacion].corr().round(3)
-    spearman = libros_unicos[variables_correlacion].corr(method="spearman").round(3)
-    correlaciones = pd.DataFrame(
-        [
-            {
-                "variable_1": variables_correlacion[i],
-                "variable_2": variables_correlacion[j],
-                "pearson": pearson.iloc[i, j],
-                "spearman": spearman.iloc[i, j],
-            }
-            for i in range(len(variables_correlacion))
-            for j in range(i + 1, len(variables_correlacion))
-        ]
-    )
+    filas_correlacion: list[dict[str, object]] = []
+    for i, variable_1 in enumerate(variables_correlacion):
+        for variable_2 in variables_correlacion[i + 1 :]:
+            pearson = stats.pearsonr(
+                libros_unicos[variable_1], libros_unicos[variable_2]
+            )
+            spearman = stats.spearmanr(
+                libros_unicos[variable_1], libros_unicos[variable_2]
+            )
+            filas_correlacion.append(
+                {
+                    "variable_1": variable_1,
+                    "variable_2": variable_2,
+                    "pearson": round(float(pearson.statistic), 3),
+                    "spearman": round(float(spearman.statistic), 3),
+                    "p_pearson": float(pearson.pvalue),
+                    "p_spearman": float(spearman.pvalue),
+                }
+            )
+    correlaciones = pd.DataFrame(filas_correlacion)
 
     precios_extremos = df[df["precio"] > config.PRECIO_EXTREMO][
         ["titulo", "autor", "anio", "precio", "genero"]

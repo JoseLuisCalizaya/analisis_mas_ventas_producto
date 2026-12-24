@@ -1,7 +1,7 @@
-variable_1,variable_2,pearson,spearman
-valoracion,resenas,-0.056,0.107
-valoracion,precio,-0.026,-0.087
-valoracion,anio,0.237,0.281
-resenas,precio,-0.044,-0.062
-resenas,anio,0.317,0.478
-precio,anio,-0.129,-0.183
+variable_1,variable_2,pearson,spearman,p_pearson,p_spearman
+valoracion,resenas,-0.056,0.107,0.2945449259673781,0.04493024617489103
+valoracion,precio,-0.026,-0.087,0.6327159504482665,0.10176295895496329
+valoracion,anio,0.237,0.281,7.474831635714437e-06,8.451094041110932e-08
+resenas,precio,-0.044,-0.062,0.4110649588783388,0.2445173425657439
+resenas,anio,0.317,0.478,1.1949495249516204e-09,1.8697996575204392e-21
+precio,anio,-0.129,-0.183,0.015674229385180427,0.0005765555534944531

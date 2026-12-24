@@ -79,20 +79,22 @@
 | All the Light We Cannot See | Anthony Doerr | 4,60 | 36.348 | 14,00 | 2015 | Ficción |
 | The Alchemist | Paulo Coelho | 4,70 | 35.799 | 39,00 | 2014 | Ficción |
 
-## 5. Top libros mejor valorados (libros únicos, mínimo 10 000 reseñas)
+## 5. Top libros mejor valorados (libros únicos, mínimo 10 000 reseñas; valoración ponderada bayesiana)
 
-| titulo | autor | valoracion | resenas | precio | anio | genero |
-| --- | --- | --- | --- | --- | --- | --- |
-| Oh, the Places You'll Go! | Dr. Seuss | 4,90 | 21.834 | 8,00 | 2019 | Ficción |
-| Harry Potter and the Chamber of Secrets: The Illustrated Edition (Harry Potter, Book 2) | J.K. Rowling | 4,90 | 19.622 | 30,00 | 2016 | Ficción |
-| Jesus Calling: Enjoying Peace in His Presence (with Scripture References) | Sarah Young | 4,90 | 19.576 | 8,00 | 2016 | No ficción |
-| The Very Hungry Caterpillar | Eric Carle | 4,90 | 19.546 | 5,00 | 2019 | Ficción |
-| Brown Bear, Brown Bear, What Do You See? | Bill Martin Jr. | 4,90 | 14.344 | 5,00 | 2019 | Ficción |
-| Dog Man: Fetch-22: From the Creator of Captain Underpants (Dog Man #8) | Dav Pilkey | 4,90 | 12.619 | 8,00 | 2019 | Ficción |
-| Last Week Tonight with John Oliver Presents A Day in the Life of Marlon Bundo (Better Bundo Book, LGBT Children’s Book) | Jill Twiss | 4,90 | 11.881 | 13,00 | 2018 | Ficción |
-| Harry Potter and the Sorcerer's Stone: The Illustrated Edition (Harry Potter, Book 1) | J.K. Rowling | 4,90 | 10.052 | 22,00 | 2016 | Ficción |
-| Where the Crawdads Sing | Delia Owens | 4,80 | 87.841 | 15,00 | 2019 | Ficción |
-| Becoming | Michelle Obama | 4,80 | 61.133 | 11,00 | 2019 | No ficción |
+La valoración ponderada combina la valoración del libro con la media global de los libros únicos, usando como peso el mínimo de reseñas exigido. El top se ordena por esa valoración ponderada.
+
+| titulo | autor | valoracion | valoracion_ponderada | resenas | precio | anio | genero |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Oh, the Places You'll Go! | Dr. Seuss | 4,90 | 4,809 | 21.834 | 8,00 | 2019 | Ficción |
+| Harry Potter and the Chamber of Secrets: The Illustrated Edition (Harry Potter, Book 2) | J.K. Rowling | 4,90 | 4,802 | 19.622 | 30,00 | 2016 | Ficción |
+| Jesus Calling: Enjoying Peace in His Presence (with Scripture References) | Sarah Young | 4,90 | 4,802 | 19.576 | 8,00 | 2016 | No ficción |
+| The Very Hungry Caterpillar | Eric Carle | 4,90 | 4,802 | 19.546 | 5,00 | 2019 | Ficción |
+| Brown Bear, Brown Bear, What Do You See? | Bill Martin Jr. | 4,90 | 4,781 | 14.344 | 5,00 | 2019 | Ficción |
+| Where the Crawdads Sing | Delia Owens | 4,80 | 4,780 | 87.841 | 15,00 | 2019 | Ficción |
+| Becoming | Michelle Obama | 4,80 | 4,773 | 61.133 | 11,00 | 2019 | No ficción |
+| Dog Man: Fetch-22: From the Creator of Captain Underpants (Dog Man #8) | Dav Pilkey | 4,90 | 4,771 | 12.619 | 8,00 | 2019 | Ficción |
+| The Nightingale: A Novel | Kristin Hannah | 4,80 | 4,768 | 49.288 | 11,00 | 2016 | Ficción |
+| Last Week Tonight with John Oliver Presents A Day in the Life of Marlon Bundo (Better Bundo Book, LGBT Children’s Book) | Jill Twiss | 4,90 | 4,767 | 11.881 | 13,00 | 2018 | Ficción |
 
 ## 6. Autores destacados
 
@@ -157,16 +159,16 @@ Cada fila corresponde a las apariciones consolidadas (libro-año) de ese año; l
 
 ## 9. Correlaciones
 
-Correlaciones de Pearson y Spearman calculadas sobre libros únicos (última aparición).
+Correlaciones de Pearson y Spearman calculadas sobre libros únicos (n = 351, última aparición), con p-valores bilaterales.
 
-| variable_1 | variable_2 | pearson | spearman |
-| --- | --- | --- | --- |
-| valoracion | resenas | -0,06 | 0,11 |
-| valoracion | precio | -0,03 | -0,09 |
-| valoracion | anio | 0,24 | 0,28 |
-| resenas | precio | -0,04 | -0,06 |
-| resenas | anio | 0,32 | 0,48 |
-| precio | anio | -0,13 | -0,18 |
+| variable_1 | variable_2 | pearson | spearman | p_pearson | p_spearman |
+| --- | --- | --- | --- | --- | --- |
+| valoracion | resenas | -0,06 | 0,11 | 0,2945 | 0,0449 |
+| valoracion | precio | -0,03 | -0,09 | 0,6327 | 0,1018 |
+| valoracion | anio | 0,24 | 0,28 | <0,0001 | <0,0001 |
+| resenas | precio | -0,04 | -0,06 | 0,4111 | 0,2445 |
+| resenas | anio | 0,32 | 0,48 | <0,0001 | <0,0001 |
+| precio | anio | -0,13 | -0,18 | 0,0157 | 0,0006 |
 
 ## 10. Gráficos
 

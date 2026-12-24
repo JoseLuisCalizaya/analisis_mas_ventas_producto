@@ -38,10 +38,20 @@ def tabla_markdown(df: pd.DataFrame) -> str:
             elif isinstance(valor, (float, np.floating)) or pd.api.types.is_float_dtype(
                 serie.dtype
             ):
-                decimales = 1 if col == "porcentaje" else 2
-                texto = numero_es(float(valor), decimales)
-                if texto.startswith("-") and float(texto.replace(",", ".")) == 0:
-                    texto = texto[1:]
+                if col.startswith("p_"):
+                    if float(valor) < 0.0001:
+                        texto = "<0,0001"
+                    else:
+                        texto = numero_es(float(valor), 4)
+                else:
+                    decimales = (
+                        3
+                        if col == "valoracion_ponderada"
+                        else 1 if col == "porcentaje" else 2
+                    )
+                    texto = numero_es(float(valor), decimales)
+                    if texto.startswith("-") and float(texto.replace(",", ".")) == 0:
+                        texto = texto[1:]
             else:
                 texto = str(valor)
             celdas.append(texto.replace("|", "\\|").replace("\n", " "))
@@ -189,7 +199,9 @@ def generar_reporte(
 
 {tabla_markdown(tablas['top_libros_resenas'])}
 
-## 5. Top libros mejor valorados (libros únicos, mínimo {min_resenas_top} reseñas)
+## 5. Top libros mejor valorados (libros únicos, mínimo {min_resenas_top} reseñas; valoración ponderada bayesiana)
+
+La valoración ponderada combina la valoración del libro con la media global de los libros únicos, usando como peso el mínimo de reseñas exigido. El top se ordena por esa valoración ponderada.
 
 {tabla_markdown(tablas['top_libros_valoracion'])}
 
@@ -219,7 +231,7 @@ Cada fila corresponde a las apariciones consolidadas (libro-año) de ese año; l
 
 ## 9. Correlaciones
 
-Correlaciones de Pearson y Spearman calculadas sobre libros únicos (última aparición).
+Correlaciones de Pearson y Spearman calculadas sobre libros únicos (n = {libros_unicos_total}, última aparición), con p-valores bilaterales.
 
 {tabla_markdown(correlaciones_md)}
 

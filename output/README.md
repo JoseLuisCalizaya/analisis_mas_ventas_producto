@@ -13,13 +13,13 @@ Este directorio contiene las salidas generadas por `python3 -m analisis_amazon` 
 | [02_duplicados_titulo_autor_anio.csv](tablas/02_duplicados_titulo_autor_anio.csv) | Filas repetidas por título + autor + año con distinto precio (3 pares, 6 filas); se consolidan promediando el precio. | 1. Carga y diagnóstico (mención) |
 | [03_resumen_general.csv](tablas/03_resumen_general.csv) | Resumen general sobre libros únicos (última aparición): filas, apariciones, años, libros, autores, valoración, reseñas y precios. | 2. Resumen general |
 | [04_top_libros_resenas.csv](tablas/04_top_libros_resenas.csv) | Top 10 libros por número de reseñas (libros únicos, última aparición). | 4. Top libros por reseñas |
-| [05_top_libros_valoracion.csv](tablas/05_top_libros_valoracion.csv) | Top 10 libros mejor valorados con al menos 10 000 reseñas (libros únicos, última aparición). | 5. Top libros mejor valorados |
+| [05_top_libros_valoracion.csv](tablas/05_top_libros_valoracion.csv) | Top 10 libros mejor valorados (libros únicos, mínimo 10 000 reseñas) según valoración ponderada bayesiana. | 5. Top libros mejor valorados |
 | [06_autores_apariciones.csv](tablas/06_autores_apariciones.csv) | Top 10 autores por apariciones en el ranking (apariciones consolidadas libro-año). | 6. Autores destacados → Por apariciones |
 | [07_autores_resenas.csv](tablas/07_autores_resenas.csv) | Top 10 autores por reseñas acumuladas de sus libros únicos (última aparición) y valoración media. | 6. Autores destacados → Por reseñas acumuladas |
 | [08_resumen_por_genero.csv](tablas/08_resumen_por_genero.csv) | Apariciones consolidadas y porcentaje, junto con libros únicos, valoración, reseñas y precios por género. | 7. Comparativa por género |
 | [09_resumen_por_anio.csv](tablas/09_resumen_por_anio.csv) | Apariciones, valoración, reseñas del año y precios por año (apariciones consolidadas libro-año). | 8. Evolución por año |
 | [10_genero_por_anio.csv](tablas/10_genero_por_anio.csv) | Conteo de apariciones por género y año sobre apariciones consolidadas (tabla cruzada). | No incluida en el informe |
-| [11_correlaciones.csv](tablas/11_correlaciones.csv) | Correlaciones de Pearson y Spearman por par de variables (libros únicos). | 9. Correlaciones |
+| [11_correlaciones.csv](tablas/11_correlaciones.csv) | Correlaciones de Pearson y Spearman por par de variables con p-valores (libros únicos). | 9. Correlaciones |
 | [12_precios_extremos.csv](tablas/12_precios_extremos.csv) | Apariciones con precio superior a 50 USD. | No incluida en el informe |
 
 ## Gráficos (`graficos/`)

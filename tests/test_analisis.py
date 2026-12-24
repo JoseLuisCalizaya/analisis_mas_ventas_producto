@@ -11,6 +11,7 @@ if str(ROOT) not in sys.path:
 
 import pandas as pd
 import pytest
+from scipy import stats
 
 from analisis_amazon import config
 from analisis_amazon.__main__ import main
@@ -184,15 +185,22 @@ def test_rankings_de_libros(datos):
     assert fault["precio"] == 10.0
 
     top_valoracion = tablas["top_libros_valoracion"]
+    assert list(top_valoracion.columns) == [
+        "titulo",
+        "autor",
+        "valoracion",
+        "valoracion_ponderada",
+        "resenas",
+        "precio",
+        "anio",
+        "genero",
+    ]
     assert len(top_valoracion) == config.TOP_N
     assert (top_valoracion["resenas"] >= config.MIN_RESENAS_TOP_VALORACION).all()
-    assert top_valoracion["valoracion"].is_monotonic_decreasing
+    assert top_valoracion["valoracion_ponderada"].is_monotonic_decreasing
     assert top_valoracion["titulo"].iloc[0] == "Oh, the Places You'll Go!"
-    ordenado = top_valoracion.sort_values(
-        ["valoracion", "resenas", "autor", "titulo"],
-        ascending=[False, False, True, True],
-    ).reset_index(drop=True)
-    assert top_valoracion.reset_index(drop=True).equals(ordenado)
+    assert top_valoracion["titulo"].iloc[5] == "Where the Crawdads Sing"
+    assert top_valoracion["valoracion_ponderada"].iloc[0] == pytest.approx(4.809, abs=0.001)
 
 
 def test_autores_apariciones(datos):
@@ -313,6 +321,8 @@ def test_correlaciones(datos):
         "variable_2",
         "pearson",
         "spearman",
+        "p_pearson",
+        "p_spearman",
     ]
     assert len(correlaciones) == 6
     pares = set(zip(correlaciones["variable_1"], correlaciones["variable_2"]))
@@ -329,16 +339,29 @@ def test_correlaciones(datos):
     esperado_pearson = libros[columnas].corr().round(3)
     esperado_spearman = libros[columnas].corr(method="spearman").round(3)
     for fila in correlaciones.itertuples(index=False):
+        x = libros[fila.variable_1]
+        y = libros[fila.variable_2]
+        pearson = stats.pearsonr(x, y)
+        spearman = stats.spearmanr(x, y)
         assert fila.pearson == pytest.approx(
             esperado_pearson.loc[fila.variable_1, fila.variable_2]
         )
         assert fila.spearman == pytest.approx(
             esperado_spearman.loc[fila.variable_1, fila.variable_2]
         )
+        assert fila.p_pearson == pytest.approx(float(pearson.pvalue))
+        assert fila.p_spearman == pytest.approx(float(spearman.pvalue))
     por_par = correlaciones.set_index(["variable_1", "variable_2"])
     assert por_par.loc[("valoracion", "precio"), "pearson"] == pytest.approx(-0.026)
     assert por_par.loc[("valoracion", "precio"), "spearman"] == pytest.approx(-0.087)
+    assert por_par.loc[("valoracion", "precio"), "p_pearson"] == pytest.approx(
+        0.632716, abs=1e-5
+    )
+    assert por_par.loc[("valoracion", "precio"), "p_spearman"] == pytest.approx(
+        0.101763, abs=1e-5
+    )
     assert por_par.loc[("resenas", "anio"), "spearman"] == pytest.approx(0.478)
+    assert por_par.loc[("resenas", "anio"), "p_spearman"] < 0.0001
 
 
 def test_desempates_de_rankings_son_deterministas():
@@ -494,7 +517,7 @@ def test_generacion_de_artefactos(tmp_path, monkeypatch):
     assert len(list(tablas.glob("*.csv"))) == 12
     assert len(list(graficos.glob("*.png"))) == 7
     encabezado = (tablas / "11_correlaciones.csv").read_text(encoding="utf-8").splitlines()[0]
-    assert encabezado == "variable_1,variable_2,pearson,spearman"
+    assert encabezado == "variable_1,variable_2,pearson,spearman,p_pearson,p_spearman"
     reporte = (output / "reporte.md").read_text(encoding="utf-8")
     assert "3.435.089" in reporte
     assert "6.574.305" not in reporte
