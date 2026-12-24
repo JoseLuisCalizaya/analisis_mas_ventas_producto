@@ -24,3 +24,8 @@ GENEROS_ES = {
     "Fiction": "Ficción",
     "Non Fiction": "No ficción",
 }
+
+# Parámetros del análisis
+TOP_N = 10
+MIN_RESENAS_TOP_VALORACION = 10_000
+PRECIO_EXTREMO = 50

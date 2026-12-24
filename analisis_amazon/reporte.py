@@ -90,6 +90,7 @@ def generar_reporte(
     rating_max_anio = numero_es(float(anio_max_rating["valoracion_media"]), 2)
     r_precio_rating = numero_es(float(correlacion_precio_rating), 2)
     r_precio_resenas = numero_es(float(correlacion_precio_resenas), 2)
+    min_resenas_top = f"{config.MIN_RESENAS_TOP_VALORACION:,}".replace(",", " ")
 
     contenido = f"""# Análisis de los libros más vendidos de Amazon (2009–2019)
 
@@ -123,7 +124,7 @@ def generar_reporte(
 
 {tabla_markdown(tablas['top_libros_resenas'])}
 
-## 5. Top libros mejor valorados (mínimo 10 000 reseñas)
+## 5. Top libros mejor valorados (mínimo {min_resenas_top} reseñas)
 
 {tabla_markdown(tablas['top_libros_valoracion'])}
 

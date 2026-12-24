@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import pandas as pd
 
+from analisis_amazon import config
+
 
 def diagnostico(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Devuelve métricas de calidad y las filas repetidas por título/autor/año."""
@@ -108,14 +110,14 @@ def calcular_analisis(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
         subset=["titulo", "autor"]
     )
 
-    top_libros_resenas = libros_unicos.nlargest(10, "resenas")[
+    top_libros_resenas = libros_unicos.nlargest(config.TOP_N, "resenas")[
         ["titulo", "autor", "valoracion", "resenas", "precio", "anio", "genero"]
     ].reset_index(drop=True)
 
     top_libros_valoracion = (
-        libros_unicos[libros_unicos["resenas"] >= 10_000]
+        libros_unicos[libros_unicos["resenas"] >= config.MIN_RESENAS_TOP_VALORACION]
         .sort_values(["valoracion", "resenas"], ascending=[False, False])
-        .head(10)
+        .head(config.TOP_N)
         .loc[:, ["titulo", "autor", "valoracion", "resenas", "precio", "anio", "genero"]]
         .reset_index(drop=True)
     )
@@ -125,7 +127,7 @@ def calcular_analisis(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
         .value_counts()
         .rename_axis("autor")
         .reset_index(name="apariciones")
-        .head(10)
+        .head(config.TOP_N)
     )
 
     autores_resenas = (
@@ -137,7 +139,7 @@ def calcular_analisis(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
             valoracion_media=("valoracion", "mean"),
         )
         .sort_values(["resenas_totales", "apariciones"], ascending=[False, False])
-        .head(10)
+        .head(config.TOP_N)
         .round({"valoracion_media": 2})
         .reset_index(drop=True)
     )
@@ -196,7 +198,7 @@ def calcular_analisis(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
 
     correlaciones = df[["valoracion", "resenas", "precio", "anio"]].corr().round(3)
 
-    precios_extremos = df[df["precio"] > 50][
+    precios_extremos = df[df["precio"] > config.PRECIO_EXTREMO][
         ["titulo", "autor", "anio", "precio", "genero"]
     ].sort_values("precio", ascending=False)
 
