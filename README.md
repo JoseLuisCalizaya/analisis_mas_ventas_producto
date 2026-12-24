@@ -7,7 +7,7 @@ Análisis exploratorio con **pandas** del dataset **Amazon Top 50 Bestselling Bo
 ## Dataset
 
 - **Fuente:** [Amazon Top 50 Bestselling Books 2009–2019 — Kaggle](https://www.kaggle.com/datasets/sootersaalu/amazon-top-50-bestselling-books-2009-2019)
-- **Archivo:** `data/amazon_bestsellers.csv` — 550 filas, 7 columnas, sin valores nulos (351 libros únicos y 248 autores).
+- **Archivo:** `data/amazon_bestsellers.csv` — 550 filas, 7 columnas, sin valores nulos (547 apariciones libro-año, 351 libros únicos y 246 autores).
 - **Columnas originales:** `Name`, `Author`, `User Rating`, `Reviews`, `Price`, `Year`, `Genre`.
 
 ## Requisitos y ejecución
@@ -55,18 +55,18 @@ Los artefactos se versionan a propósito para consultarlos desde GitHub, pero no
 
 ## Análisis y resultados
 
-El flujo cubre: carga y diagnóstico → limpieza → análisis por libro, autor, género y año → visualizaciones → informe.
+El flujo cubre: carga, validación y diagnóstico → limpieza y consolidación de apariciones → análisis por libro, autor, género y año → visualizaciones → informe.
 
-- **550 registros**, **351 libros únicos** y **248 autores** (2009–2019).
-- Valoración media **4,62**; precio medio **13,10 USD** (13,39 sin los 12 libros gratuitos).
-- Libro con más reseñas: *Where the Crawdads Sing* (87 841); autor con más apariciones: **Jeff Kinney** (12).
-- **No ficción:** 56,4 % de apariciones y precio medio 14,84 USD; **Ficción:** 43,6 % y 10,85 USD.
-- El precio medio baja de 15,40 USD (2009) a 10,08 USD (2019); la valoración media sube de 4,58 a 4,74.
-- Correlaciones débiles (precio–valoración r = -0,13; precio–reseñas r = -0,11), sin causalidad.
+- **550 filas del CSV** que equivalen a **547 apariciones consolidadas (libro-año)**, **351 libros únicos** y **246 autores** (2009–2019).
+- Valoración media **4,61** (mediana 4,60); precio medio **12,98 USD** (13,29 sin los 8 libros únicos gratuitos); **3.435.089 reseñas** en la última aparición de cada libro.
+- Libro con más reseñas: *Where the Crawdads Sing* (87 841); autor con más apariciones: **Jeff Kinney** (12 libro-año).
+- **No ficción:** 56,5 % de apariciones (309) y precio medio 13,71 USD; **Ficción:** 43,5 % (238) y 12,12 USD (precios sobre libros únicos).
+- El precio medio anual baja de 15,40 USD (2009) a 10,08 USD (2019); la valoración media anual sube de 4,58 a 4,74.
+- Correlaciones débiles sobre libros únicos: precio–valoración Pearson -0,03 y Spearman -0,09; precio–reseñas Pearson -0,04 y Spearman -0,06; sin causalidad.
 
 ## Limitaciones
 
-Los datos son rankings anuales del top 50 (no ventas reales); un libro puede repetirse entre años y hay 3 pares duplicados por título + autor + año; los precios son históricos y las valoraciones tienen poca variabilidad y están sesgadas al alza. **Ampliaciones:** notebook interactivo, dashboard HTML o datos más recientes.
+Los datos son rankings anuales del top 50 (no ventas reales). Un libro puede repetirse entre años: las apariciones se consolidan por libro-año (promediando el precio de los 3 pares duplicados) y las métricas de libros usan la última aparición. Las reseñas son contadores acumulados y no se suman entre años. Los precios son históricos y las valoraciones tienen poca variabilidad y están sesgadas al alza. **Ampliaciones:** notebook interactivo, dashboard HTML o datos más recientes.
 
 ## Licencia y fuente de datos
 
