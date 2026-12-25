@@ -38,9 +38,7 @@ def test_consolidar_apariciones(datos):
     assert fault["valoracion"].iloc[0] == 4.7
     assert fault["resenas"].iloc[0] == 50_482
     assert fault["genero"].iloc[0] == "Ficción"
-    help_ = apariciones[
-        (apariciones["titulo"] == "The Help") & (apariciones["anio"] == 2011)
-    ]
+    help_ = apariciones[(apariciones["titulo"] == "The Help") & (apariciones["anio"] == 2011)]
     assert help_["precio"].iloc[0] == 7.5
     unbroken = apariciones[
         apariciones["titulo"].str.startswith("Unbroken") & (apariciones["anio"] == 2014)
@@ -89,7 +87,7 @@ def test_preparar_datos(datos):
 
 def test_diagnostico(preparados):
     metricas, duplicados = diagnostico(preparados)
-    valores = dict(zip(metricas["metrica"], metricas["valor"]))
+    valores = dict(zip(metricas["metrica"], metricas["valor"], strict=True))
     assert valores["Filas del CSV"] == 550
     assert valores["Apariciones consolidadas (libro-año)"] == 547
     assert valores["Libros únicos (título + autor)"] == 351
@@ -109,7 +107,7 @@ def test_detectar_inconsistencias_entre_anios(datos):
 
 def test_calcular_resumen_libros_unicos(preparados):
     resumen = calcular_resumen(preparados)
-    valores = dict(zip(resumen["metrica"], resumen["valor"]))
+    valores = dict(zip(resumen["metrica"], resumen["valor"], strict=True))
     assert valores["Filas del CSV"] == 550
     assert valores["Apariciones consolidadas (libro-año)"] == 547
     assert valores["Libros únicos (título + autor)"] == 351
@@ -172,7 +170,7 @@ def test_autores_apariciones(preparados):
         "Rob Elliott",
         "Bill O'Reilly",
     ]
-    valores = dict(zip(autores["autor"], autores["apariciones"]))
+    valores = dict(zip(autores["autor"], autores["apariciones"], strict=True))
     assert valores["Jeff Kinney"] == 12
     assert valores["J.K. Rowling"] == 8
 
@@ -279,7 +277,7 @@ def test_correlaciones(preparados):
         "p_spearman",
     ]
     assert len(correlaciones) == 6
-    pares = set(zip(correlaciones["variable_1"], correlaciones["variable_2"]))
+    pares = set(zip(correlaciones["variable_1"], correlaciones["variable_2"], strict=True))
     assert pares == {
         ("valoracion", "resenas"),
         ("valoracion", "precio"),
@@ -297,9 +295,7 @@ def test_correlaciones(preparados):
         y = libros[fila.variable_2]
         pearson = stats.pearsonr(x, y)
         spearman = stats.spearmanr(x, y)
-        assert fila.pearson == pytest.approx(
-            esperado_pearson.loc[fila.variable_1, fila.variable_2]
-        )
+        assert fila.pearson == pytest.approx(esperado_pearson.loc[fila.variable_1, fila.variable_2])
         assert fila.spearman == pytest.approx(
             esperado_spearman.loc[fila.variable_1, fila.variable_2]
         )
@@ -308,12 +304,8 @@ def test_correlaciones(preparados):
     por_par = correlaciones.set_index(["variable_1", "variable_2"])
     assert por_par.loc[("valoracion", "precio"), "pearson"] == pytest.approx(-0.026)
     assert por_par.loc[("valoracion", "precio"), "spearman"] == pytest.approx(-0.087)
-    assert por_par.loc[("valoracion", "precio"), "p_pearson"] == pytest.approx(
-        0.632716, abs=1e-9
-    )
-    assert por_par.loc[("valoracion", "precio"), "p_spearman"] == pytest.approx(
-        0.101763, abs=1e-9
-    )
+    assert por_par.loc[("valoracion", "precio"), "p_pearson"] == pytest.approx(0.632716, abs=1e-9)
+    assert por_par.loc[("valoracion", "precio"), "p_spearman"] == pytest.approx(0.101763, abs=1e-9)
     assert por_par.loc[("resenas", "anio"), "spearman"] == pytest.approx(0.478)
     assert por_par.loc[("resenas", "anio"), "p_spearman"] < 0.0001
 

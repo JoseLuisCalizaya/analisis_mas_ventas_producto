@@ -10,20 +10,30 @@ permissions:
 
 jobs:
   analisis:
-    name: Análisis y pruebas
+    name: Análisis y pruebas (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.14"]
 
     steps:
       - name: Descargar el repositorio
         uses: actions/checkout@v7
 
-      - name: Configurar Python 3.12
+      - name: Configurar Python ${{ matrix.python-version }}
         uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
 
       - name: Instalar dependencias
-        run: python -m pip install -r requirements.txt
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Comprobar lint
+        run: python -m ruff check .
+
+      - name: Comprobar formato
+        run: python -m ruff format --check .
 
       - name: Ejecutar análisis
         run: python -m analisis_amazon
@@ -31,5 +41,5 @@ jobs:
       - name: Verificar tablas e informe versionados
         run: git diff --exit-code -- output/tablas output/reporte.md
 
-      - name: Ejecutar pruebas
-        run: python -m pytest
+      - name: Ejecutar pruebas con cobertura
+        run: python -m pytest --cov=analisis_amazon --cov-report=term-missing

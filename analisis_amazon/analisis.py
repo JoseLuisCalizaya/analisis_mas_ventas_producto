@@ -21,9 +21,7 @@ def consolidar_apariciones(df: pd.DataFrame) -> pd.DataFrame:
     for columna in ("valoracion", "resenas", "genero"):
         distintos = df.groupby(claves, dropna=False)[columna].nunique(dropna=False)
         if (distintos > 1).any():
-            raise ValueError(
-                f"Hay duplicados por título + autor + año con {columna} distinta"
-            )
+            raise ValueError(f"Hay duplicados por título + autor + año con {columna} distinta")
     consolidado = df.groupby(claves, as_index=False, sort=True).agg(
         valoracion=("valoracion", "first"),
         resenas=("resenas", "first"),
@@ -48,9 +46,9 @@ def detectar_inconsistencias_entre_anios(df: pd.DataFrame) -> pd.DataFrame:
         resenas_distintas=("resenas", "nunique"),
         valoracion_distinta=("valoracion", "nunique"),
     )
-    return agrupado[
-        (agrupado["resenas_distintas"] > 1) | (agrupado["valoracion_distinta"] > 1)
-    ][["titulo", "autor"]].reset_index(drop=True)
+    return agrupado[(agrupado["resenas_distintas"] > 1) | (agrupado["valoracion_distinta"] > 1)][
+        ["titulo", "autor"]
+    ].reset_index(drop=True)
 
 
 @dataclass(frozen=True)
@@ -95,9 +93,9 @@ def diagnostico(preparados: DatosPreparados) -> tuple[pd.DataFrame, pd.DataFrame
     apariciones = preparados.apariciones
     libros_unicos = preparados.libros_unicos
     inconsistencias = preparados.inconsistencias
-    duplicados = df[
-        df.duplicated(subset=["titulo", "autor", "anio"], keep=False)
-    ].sort_values(["titulo", "anio", "precio"])
+    duplicados = df[df.duplicated(subset=["titulo", "autor", "anio"], keep=False)].sort_values(
+        ["titulo", "anio", "precio"]
+    )
     pares_duplicados = len(duplicados[["titulo", "autor", "anio"]].drop_duplicates())
 
     metricas = pd.DataFrame(
@@ -201,9 +199,7 @@ def _calcular_ranking_libros(
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Devuelve el top de libros por reseñas y por valoración ponderada."""
     top_libros_resenas = (
-        libros_unicos.sort_values(
-            ["resenas", "autor", "titulo"], ascending=[False, True, True]
-        )
+        libros_unicos.sort_values(["resenas", "autor", "titulo"], ascending=[False, True, True])
         .head(config.TOP_N)
         .loc[:, ["titulo", "autor", "valoracion", "resenas", "precio", "anio", "genero"]]
         .reset_index(drop=True)
@@ -248,14 +244,10 @@ def _calcular_rankings_autores(
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Devuelve el top de autores por apariciones y por reseñas de sus libros."""
     apariciones_autor = (
-        apariciones.groupby("autor", as_index=False)
-        .size()
-        .rename(columns={"size": "apariciones"})
+        apariciones.groupby("autor", as_index=False).size().rename(columns={"size": "apariciones"})
     )
     autores_apariciones = (
-        apariciones_autor.sort_values(
-            ["apariciones", "autor"], ascending=[False, True]
-        )
+        apariciones_autor.sort_values(["apariciones", "autor"], ascending=[False, True])
         .head(config.TOP_N)
         .reset_index(drop=True)
     )
@@ -286,9 +278,7 @@ def _calcular_resumen_genero(
 ) -> pd.DataFrame:
     """Combina apariciones consolidadas y métricas de libros únicos por género."""
     apariciones_genero = (
-        apariciones.groupby("genero", as_index=False)
-        .size()
-        .rename(columns={"size": "apariciones"})
+        apariciones.groupby("genero", as_index=False).size().rename(columns={"size": "apariciones"})
     )
     apariciones_genero["porcentaje"] = (
         apariciones_genero["apariciones"] / len(apariciones) * 100
@@ -358,9 +348,7 @@ def _calcular_resumen_anual(
         )
         .reset_index(drop=True)
     )
-    genero_por_anio = pd.crosstab(
-        apariciones["anio"], apariciones["genero"]
-    ).reset_index()
+    genero_por_anio = pd.crosstab(apariciones["anio"], apariciones["genero"]).reset_index()
     return por_anio, genero_por_anio
 
 
@@ -370,12 +358,8 @@ def _calcular_correlaciones(libros_unicos: pd.DataFrame) -> pd.DataFrame:
     filas_correlacion: list[dict[str, object]] = []
     for i, variable_1 in enumerate(variables_correlacion):
         for variable_2 in variables_correlacion[i + 1 :]:
-            pearson = stats.pearsonr(
-                libros_unicos[variable_1], libros_unicos[variable_2]
-            )
-            spearman = stats.spearmanr(
-                libros_unicos[variable_1], libros_unicos[variable_2]
-            )
+            pearson = stats.pearsonr(libros_unicos[variable_1], libros_unicos[variable_2])
+            spearman = stats.spearmanr(libros_unicos[variable_1], libros_unicos[variable_2])
             filas_correlacion.append(
                 {
                     "variable_1": variable_1,
@@ -395,12 +379,8 @@ def calcular_analisis(preparados: DatosPreparados) -> TablasAnalisis:
     apariciones = preparados.apariciones
     libros_unicos = preparados.libros_unicos
 
-    top_libros_resenas, top_libros_valoracion = _calcular_ranking_libros(
-        libros_unicos
-    )
-    autores_apariciones, autores_resenas = _calcular_rankings_autores(
-        apariciones, libros_unicos
-    )
+    top_libros_resenas, top_libros_valoracion = _calcular_ranking_libros(libros_unicos)
+    autores_apariciones, autores_resenas = _calcular_rankings_autores(apariciones, libros_unicos)
     por_genero = _calcular_resumen_genero(apariciones, libros_unicos)
     por_anio, genero_por_anio = _calcular_resumen_anual(apariciones)
     correlaciones = _calcular_correlaciones(libros_unicos)

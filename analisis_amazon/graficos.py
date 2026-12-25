@@ -28,9 +28,7 @@ def acortar(texto: str, maximo: int = config.ACORTAR_TITULO_MAX) -> str:
     return texto if len(texto) <= maximo else texto[: maximo - 1].rstrip() + "…"
 
 
-def _guardar_figura(
-    fig: plt.Figure, nombre: str, figures_dir: Path, rutas: list[Path]
-) -> None:
+def _guardar_figura(fig: plt.Figure, nombre: str, figures_dir: Path, rutas: list[Path]) -> None:
     """Guarda una figura PNG en el directorio de gráficos y registra su ruta."""
     ruta = figures_dir / nombre
     fig.savefig(ruta, dpi=config.DPI_GRAFICOS, bbox_inches="tight")
@@ -165,14 +163,12 @@ def _grafico_precio_vs_valoracion(
     )
     correlaciones = tablas.correlaciones
     fila = correlaciones[
-        (correlaciones["variable_1"] == "valoracion")
-        & (correlaciones["variable_2"] == "precio")
+        (correlaciones["variable_1"] == "valoracion") & (correlaciones["variable_2"] == "precio")
     ].iloc[0]
     r = fila["pearson"]
     rho = fila["spearman"]
     ax.set_title(
-        "Precio vs valoración – libros únicos\n"
-        f"Spearman ρ = {rho:.2f} · Pearson r = {r:.2f}"
+        f"Precio vs valoración – libros únicos\nSpearman ρ = {rho:.2f} · Pearson r = {r:.2f}"
     )
     ax.set_xlabel("Precio (USD)")
     ax.set_ylabel("Valoración media")

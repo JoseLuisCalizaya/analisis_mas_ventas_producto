@@ -23,8 +23,7 @@ def _crear_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python3 -m analisis_amazon",
         description=(
-            "Analiza el CSV de libros más vendidos de Amazon y genera tablas, "
-            "gráficos e informe."
+            "Analiza el CSV de libros más vendidos de Amazon y genera tablas, gráficos e informe."
         ),
     )
     parser.add_argument(
@@ -61,12 +60,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     guardar_tabla(duplicados, "02_duplicados_titulo_autor_anio.csv", tables_dir)
     guardar_tabla(resumen, "03_resumen_general.csv", tables_dir)
     guardar_tabla(tablas.top_libros_resenas, "04_top_libros_resenas.csv", tables_dir)
-    guardar_tabla(
-        tablas.top_libros_valoracion, "05_top_libros_valoracion.csv", tables_dir
-    )
-    guardar_tabla(
-        tablas.autores_apariciones, "06_autores_apariciones.csv", tables_dir
-    )
+    guardar_tabla(tablas.top_libros_valoracion, "05_top_libros_valoracion.csv", tables_dir)
+    guardar_tabla(tablas.autores_apariciones, "06_autores_apariciones.csv", tables_dir)
     guardar_tabla(tablas.autores_resenas, "07_autores_resenas.csv", tables_dir)
     guardar_tabla(tablas.por_genero, "08_resumen_por_genero.csv", tables_dir)
     guardar_tabla(tablas.por_anio, "09_resumen_por_anio.csv", tables_dir)

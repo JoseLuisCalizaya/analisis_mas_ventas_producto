@@ -29,11 +29,7 @@ def tabla_markdown(df: pd.DataFrame) -> str:
             elif pd.api.types.is_integer_dtype(serie.dtype) or (
                 isinstance(valor, (int, np.integer)) and not isinstance(valor, bool)
             ):
-                texto = (
-                    str(int(valor))
-                    if col == "anio"
-                    else f"{int(valor):,}".replace(",", ".")
-                )
+                texto = str(int(valor)) if col == "anio" else f"{int(valor):,}".replace(",", ".")
             elif isinstance(valor, (float, np.floating)) or pd.api.types.is_float_dtype(
                 serie.dtype
             ):
@@ -44,9 +40,7 @@ def tabla_markdown(df: pd.DataFrame) -> str:
                         texto = numero_es(float(valor), 4)
                 else:
                     decimales = (
-                        3
-                        if col == "valoracion_ponderada"
-                        else 1 if col == "porcentaje" else 2
+                        3 if col == "valoracion_ponderada" else 1 if col == "porcentaje" else 2
                     )
                     texto = numero_es(float(valor), decimales)
                     if texto.startswith("-") and float(texto.replace(",", ".")) == 0:
@@ -58,11 +52,9 @@ def tabla_markdown(df: pd.DataFrame) -> str:
     return "\n".join(lineas)
 
 
-def valor_correlacion(
-    tabla: pd.DataFrame, variable_1: str, variable_2: str, metodo: str
-) -> float:
+def valor_correlacion(tabla: pd.DataFrame, variable_1: str, variable_2: str, metodo: str) -> float:
     """Obtiene una correlación de la tabla larga sin depender del orden del par."""
-    mascara = (
-        (tabla["variable_1"] == variable_1) & (tabla["variable_2"] == variable_2)
-    ) | ((tabla["variable_1"] == variable_2) & (tabla["variable_2"] == variable_1))
+    mascara = ((tabla["variable_1"] == variable_1) & (tabla["variable_2"] == variable_2)) | (
+        (tabla["variable_1"] == variable_2) & (tabla["variable_2"] == variable_1)
+    )
     return float(tabla.loc[mascara, metodo].iloc[0])

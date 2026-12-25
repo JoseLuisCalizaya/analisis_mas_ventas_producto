@@ -31,9 +31,7 @@ def generar_reporte(
     spearman_precio_rating = valor_correlacion(
         tablas.correlaciones, "precio", "valoracion", "spearman"
     )
-    pearson_precio_resenas = valor_correlacion(
-        tablas.correlaciones, "precio", "resenas", "pearson"
-    )
+    pearson_precio_resenas = valor_correlacion(tablas.correlaciones, "precio", "resenas", "pearson")
     spearman_precio_resenas = valor_correlacion(
         tablas.correlaciones, "precio", "resenas", "spearman"
     )
@@ -70,14 +68,10 @@ def generar_reporte(
         resumen.loc[resumen["metrica"] == "Libros gratuitos (precio 0)", "valor"].iloc[0]
     )
     apariciones_consolidadas = int(
-        resumen.loc[
-            resumen["metrica"] == "Apariciones consolidadas (libro-año)", "valor"
-        ].iloc[0]
+        resumen.loc[resumen["metrica"] == "Apariciones consolidadas (libro-año)", "valor"].iloc[0]
     )
     libros_unicos_total = int(
-        resumen.loc[
-            resumen["metrica"] == "Libros únicos (título + autor)", "valor"
-        ].iloc[0]
+        resumen.loc[resumen["metrica"] == "Libros únicos (título + autor)", "valor"].iloc[0]
     )
     magnitud_correlaciones = max(
         abs(pearson_precio_rating),
@@ -99,8 +93,7 @@ def generar_reporte(
         )
     else:
         lista = "; ".join(
-            f"*{fila.titulo}* ({fila.autor})"
-            for fila in inconsistencias.itertuples(index=False)
+            f"*{fila.titulo}* ({fila.autor})" for fila in inconsistencias.itertuples(index=False)
         )
         cantidad = len(inconsistencias)
         etiqueta = "libro" if cantidad == 1 else "libros"
@@ -121,7 +114,7 @@ def generar_reporte(
 {texto_inconsistencias}
 - Los rankings de libros usan una fila por título + autor con su última aparición (**{libros_unicos_total} libros únicos**); las métricas de autores, géneros y correlaciones se calculan sobre esas unidades según se indica en cada sección.
 - Se normalizaron espacios y Unicode en títulos/autores, se corrigieron los caracteres de control `U+0085` (dos autores) y `U+0092` (un título) y se unificaron alias de autores.
-- Hay **{int((df['precio'] == 0).sum())} apariciones con precio 0** (**{libros_gratuitos} libros únicos gratuitos**); se informa el precio medio general y el de pago, ambos sobre libros únicos.
+- Hay **{int((df["precio"] == 0).sum())} apariciones con precio 0** (**{libros_gratuitos} libros únicos gratuitos**); se informa el precio medio general y el de pago, ambos sobre libros únicos.
 
 {tabla_markdown(diagnostico_df)}
 
@@ -131,12 +124,12 @@ def generar_reporte(
 
 ## 3. Hallazgos principales
 
-- El libro con más reseñas es **{top_libro['titulo']}** de **{top_libro['autor']}**, con **{resenas_top} reseñas** y valoración **{valoracion_top}** (libro único, última aparición).
-- El autor con más apariciones anuales es **{top_autor['autor']}**, con **{apariciones_top_autor} apariciones libro-año** en el top 50.
-- **Ficción** concentra **{int(ficcion['apariciones'])} apariciones ({numero_es(float(ficcion['porcentaje']), 1)} %)** y una valoración media de **{rating_ficcion}**; **No ficción** suma **{int(no_ficcion['apariciones'])} apariciones** con valoración media **{rating_no_ficcion}** (valoración sobre libros únicos).
+- El libro con más reseñas es **{top_libro["titulo"]}** de **{top_libro["autor"]}**, con **{resenas_top} reseñas** y valoración **{valoracion_top}** (libro único, última aparición).
+- El autor con más apariciones anuales es **{top_autor["autor"]}**, con **{apariciones_top_autor} apariciones libro-año** en el top 50.
+- **Ficción** concentra **{int(ficcion["apariciones"])} apariciones ({numero_es(float(ficcion["porcentaje"]), 1)} %)** y una valoración media de **{rating_ficcion}**; **No ficción** suma **{int(no_ficcion["apariciones"])} apariciones** con valoración media **{rating_no_ficcion}** (valoración sobre libros únicos).
 - Precio medio sobre libros únicos: **No ficción ${precio_no_ficcion}** y **Ficción ${precio_ficcion}**.
-- En la serie anual, el año con mayor precio medio es **{int(anio_max_precio['anio'])}** (${precio_max_anio}) y el de menor precio medio **{int(anio_min_precio['anio'])}** (${precio_min_anio}).
-- La valoración media más alta se registra en **{int(anio_max_rating['anio'])}** ({rating_max_anio}).
+- En la serie anual, el año con mayor precio medio es **{int(anio_max_precio["anio"])}** (${precio_max_anio}) y el de menor precio medio **{int(anio_min_precio["anio"])}** (${precio_min_anio}).
+- La valoración media más alta se registra en **{int(anio_max_rating["anio"])}** ({rating_max_anio}).
 - Las correlaciones sobre libros únicos son {fuerza_correlaciones}: precio–valoración Pearson **r = {r_precio_rating}** y Spearman **ρ = {rho_precio_rating}**; precio–reseñas Pearson **r = {r_precio_resenas}** y Spearman **ρ = {rho_precio_resenas}**; no se puede afirmar causalidad.
 
 ## 4. Top libros por reseñas (libros únicos, última aparición)

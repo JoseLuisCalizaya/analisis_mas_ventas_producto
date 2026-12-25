@@ -31,12 +31,7 @@ def validar_datos(df: pd.DataFrame) -> None:
             f"{columna}={int(cantidad)}" for columna, cantidad in nulos.items() if cantidad > 0
         )
         errores.append(f"hay valores nulos ({detalle})")
-    if (
-        not df["valoracion"]
-        .dropna()
-        .between(config.VALORACION_MIN, config.VALORACION_MAX)
-        .all()
-    ):
+    if not df["valoracion"].dropna().between(config.VALORACION_MIN, config.VALORACION_MAX).all():
         errores.append(
             f"valoracion fuera del rango {config.VALORACION_MIN}–{config.VALORACION_MAX}"
         )
@@ -88,9 +83,7 @@ def cargar_datos(ruta: Path | None = None) -> pd.DataFrame:
     return resultado
 
 
-def guardar_tabla(
-    df: pd.DataFrame, nombre: str, directorio: Path, index: bool = False
-) -> Path:
+def guardar_tabla(df: pd.DataFrame, nombre: str, directorio: Path, index: bool = False) -> Path:
     """Guarda una tabla en CSV dentro del directorio de tablas indicado."""
     directorio.mkdir(parents=True, exist_ok=True)
     ruta = directorio / nombre

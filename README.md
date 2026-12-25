@@ -29,10 +29,13 @@ El comando `python3 -m analisis_amazon` regenera todas las salidas en `output/` 
 python3 -m analisis_amazon --data ruta/libros.csv --output ruta/salidas
 ```
 
-Para ejecutar las pruebas:
+Para ejecutar las pruebas y las comprobaciones de calidad:
 
 ```bash
-python3 -m pytest
+python3 -m pip install -r requirements-dev.txt
+python3 -m pytest --cov=analisis_amazon --cov-report=term-missing
+python3 -m ruff check .
+python3 -m ruff format --check .
 ```
 
 ## Estructura
@@ -46,8 +49,9 @@ analisis_mas_ventas_producto/
 ├── tests/                  # pruebas de datos, análisis, formato y salidas
 ├── .github/workflows/      # CI: ejecuta el análisis y los tests
 ├── LICENSE                 # licencia MIT
-├── pyproject.toml          # configuración de pytest
+├── pyproject.toml          # configuración de pytest y ruff
 ├── README.md
+├── requirements-dev.txt    # dependencias de desarrollo (ruff, pytest-cov)
 └── requirements.txt
 ```
 
