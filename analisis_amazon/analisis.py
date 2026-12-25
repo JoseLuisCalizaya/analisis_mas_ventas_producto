@@ -74,6 +74,21 @@ def preparar_datos(df: pd.DataFrame) -> DatosPreparados:
     )
 
 
+@dataclass(frozen=True)
+class TablasAnalisis:
+    """Tablas resultantes del análisis, con acceso tipado por atributo."""
+
+    top_libros_resenas: pd.DataFrame
+    top_libros_valoracion: pd.DataFrame
+    autores_apariciones: pd.DataFrame
+    autores_resenas: pd.DataFrame
+    por_genero: pd.DataFrame
+    por_anio: pd.DataFrame
+    genero_por_anio: pd.DataFrame
+    correlaciones: pd.DataFrame
+    precios_extremos: pd.DataFrame
+
+
 def diagnostico(preparados: DatosPreparados) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Devuelve métricas de calidad y las filas repetidas por título/autor/año."""
     df = preparados.df
@@ -374,7 +389,7 @@ def _calcular_correlaciones(libros_unicos: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(filas_correlacion)
 
 
-def calcular_analisis(preparados: DatosPreparados) -> dict[str, pd.DataFrame]:
+def calcular_analisis(preparados: DatosPreparados) -> TablasAnalisis:
     """Calcula las tablas de análisis por libros, autores, géneros y años."""
     df = preparados.df
     apariciones = preparados.apariciones
@@ -393,14 +408,14 @@ def calcular_analisis(preparados: DatosPreparados) -> dict[str, pd.DataFrame]:
         ["titulo", "autor", "anio", "precio", "genero"]
     ].sort_values("precio", ascending=False)
 
-    return {
-        "top_libros_resenas": top_libros_resenas,
-        "top_libros_valoracion": top_libros_valoracion,
-        "autores_apariciones": autores_apariciones,
-        "autores_resenas": autores_resenas,
-        "por_genero": por_genero,
-        "por_anio": por_anio,
-        "genero_por_anio": genero_por_anio,
-        "correlaciones": correlaciones,
-        "precios_extremos": precios_extremos,
-    }
+    return TablasAnalisis(
+        top_libros_resenas=top_libros_resenas,
+        top_libros_valoracion=top_libros_valoracion,
+        autores_apariciones=autores_apariciones,
+        autores_resenas=autores_resenas,
+        por_genero=por_genero,
+        por_anio=por_anio,
+        genero_por_anio=genero_por_anio,
+        correlaciones=correlaciones,
+        precios_extremos=precios_extremos,
+    )

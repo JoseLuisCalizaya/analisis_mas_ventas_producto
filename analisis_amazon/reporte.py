@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 
 from analisis_amazon import config
-from analisis_amazon.analisis import DatosPreparados
+from analisis_amazon.analisis import DatosPreparados, TablasAnalisis
 from analisis_amazon.formato import numero_es, tabla_markdown, valor_correlacion
 
 
@@ -16,7 +16,7 @@ def generar_reporte(
     diagnostico_df: pd.DataFrame,
     duplicados: pd.DataFrame,
     resumen: pd.DataFrame,
-    tablas: dict[str, pd.DataFrame],
+    tablas: TablasAnalisis,
     graficos: list[Path],
 ) -> Path:
     """Escribe un informe Markdown con los resultados principales."""
@@ -25,24 +25,24 @@ def generar_reporte(
     df = preparados.df
 
     pearson_precio_rating = valor_correlacion(
-        tablas["correlaciones"], "precio", "valoracion", "pearson"
+        tablas.correlaciones, "precio", "valoracion", "pearson"
     )
     spearman_precio_rating = valor_correlacion(
-        tablas["correlaciones"], "precio", "valoracion", "spearman"
+        tablas.correlaciones, "precio", "valoracion", "spearman"
     )
     pearson_precio_resenas = valor_correlacion(
-        tablas["correlaciones"], "precio", "resenas", "pearson"
+        tablas.correlaciones, "precio", "resenas", "pearson"
     )
     spearman_precio_resenas = valor_correlacion(
-        tablas["correlaciones"], "precio", "resenas", "spearman"
+        tablas.correlaciones, "precio", "resenas", "spearman"
     )
-    fila_genero = tablas["por_genero"].set_index("genero")
-    top_libro = tablas["top_libros_resenas"].iloc[0]
-    top_autor = tablas["autores_apariciones"].iloc[0]
-    anio_max_precio = tablas["por_anio"].loc[tablas["por_anio"]["precio_medio"].idxmax()]
-    anio_min_precio = tablas["por_anio"].loc[tablas["por_anio"]["precio_medio"].idxmin()]
-    anio_max_rating = tablas["por_anio"].loc[tablas["por_anio"]["valoracion_media"].idxmax()]
-    correlaciones_md = tablas["correlaciones"]
+    fila_genero = tablas.por_genero.set_index("genero")
+    top_libro = tablas.top_libros_resenas.iloc[0]
+    top_autor = tablas.autores_apariciones.iloc[0]
+    anio_max_precio = tablas.por_anio.loc[tablas.por_anio["precio_medio"].idxmax()]
+    anio_min_precio = tablas.por_anio.loc[tablas.por_anio["precio_medio"].idxmin()]
+    anio_max_rating = tablas.por_anio.loc[tablas.por_anio["valoracion_media"].idxmax()]
+    correlaciones_md = tablas.correlaciones
     pares_duplicados = len(
         duplicados[["titulo", "autor", "anio"]].drop_duplicates()
         if not duplicados.empty
@@ -140,37 +140,37 @@ def generar_reporte(
 
 ## 4. Top libros por reseñas (libros únicos, última aparición)
 
-{tabla_markdown(tablas['top_libros_resenas'])}
+{tabla_markdown(tablas.top_libros_resenas)}
 
 ## 5. Top libros mejor valorados (libros únicos, mínimo {min_resenas_top} reseñas; valoración ponderada bayesiana)
 
 La valoración ponderada combina la valoración del libro con la media global de los libros únicos, usando como peso el mínimo de reseñas exigido. El top se ordena por esa valoración ponderada.
 
-{tabla_markdown(tablas['top_libros_valoracion'])}
+{tabla_markdown(tablas.top_libros_valoracion)}
 
 ## 6. Autores destacados
 
 ### Por apariciones en el ranking (apariciones consolidadas libro-año)
 
-{tabla_markdown(tablas['autores_apariciones'])}
+{tabla_markdown(tablas.autores_apariciones)}
 
 ### Por reseñas acumuladas (libros únicos, última aparición)
 
 `apariciones` cuenta libro-año; `libros_unicos`, títulos distintos del autor; `resenas_totales`, la suma de las reseñas de la última aparición de cada libro; `valoracion_media`, la media sobre libros únicos.
 
-{tabla_markdown(tablas['autores_resenas'])}
+{tabla_markdown(tablas.autores_resenas)}
 
 ## 7. Comparativa por género
 
 Las apariciones y su porcentaje se calculan sobre apariciones consolidadas (libro-año); valoración, reseñas y precios, sobre libros únicos (última aparición).
 
-{tabla_markdown(tablas['por_genero'])}
+{tabla_markdown(tablas.por_genero)}
 
 ## 8. Evolución por año
 
 Cada fila corresponde a las apariciones consolidadas (libro-año) de ese año; las reseñas son el valor registrado en ese año (no acumulado entre años).
 
-{tabla_markdown(tablas['por_anio'])}
+{tabla_markdown(tablas.por_anio)}
 
 ## 9. Correlaciones
 

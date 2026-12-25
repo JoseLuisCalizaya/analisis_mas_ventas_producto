@@ -13,7 +13,7 @@ import pandas as pd
 import seaborn as sns
 
 from analisis_amazon import config
-from analisis_amazon.analisis import DatosPreparados
+from analisis_amazon.analisis import DatosPreparados, TablasAnalisis
 
 AZUL = config.COLORES["principal"]
 CIAN = config.COLORES["secundario"]
@@ -36,8 +36,8 @@ def _guardar_figura(fig: plt.Figure, nombre: str, rutas: list[Path]) -> None:
     rutas.append(ruta)
 
 
-def _grafico_top_libros_resenas(tablas: dict[str, pd.DataFrame]) -> plt.Figure:
-    top_libros = tablas["top_libros_resenas"].iloc[::-1]
+def _grafico_top_libros_resenas(tablas: TablasAnalisis) -> plt.Figure:
+    top_libros = tablas.top_libros_resenas.iloc[::-1]
     fig, ax = plt.subplots(figsize=(9, 5.2))
     barras = ax.barh(
         [acortar(t, 38) for t in top_libros["titulo"]],
@@ -89,8 +89,8 @@ def _grafico_precio_por_genero(libros_unicos: pd.DataFrame) -> plt.Figure:
     return fig
 
 
-def _grafico_evolucion_anual(tablas: dict[str, pd.DataFrame]) -> plt.Figure:
-    por_anio = tablas["por_anio"]
+def _grafico_evolucion_anual(tablas: TablasAnalisis) -> plt.Figure:
+    por_anio = tablas.por_anio
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 4.5))
     ax1.plot(
         por_anio["anio"],
@@ -120,8 +120,8 @@ def _grafico_evolucion_anual(tablas: dict[str, pd.DataFrame]) -> plt.Figure:
     return fig
 
 
-def _grafico_comparativa_generos(tablas: dict[str, pd.DataFrame]) -> plt.Figure:
-    por_genero = tablas["por_genero"]
+def _grafico_comparativa_generos(tablas: TablasAnalisis) -> plt.Figure:
+    por_genero = tablas.por_genero
     fig, ejes = plt.subplots(1, 3, figsize=(12, 4))
     for ax, columna, titulo, ylabel in [
         (ejes[0], "apariciones", "Apariciones en el ranking", "Apariciones (libro-año)"),
@@ -149,7 +149,7 @@ def _grafico_comparativa_generos(tablas: dict[str, pd.DataFrame]) -> plt.Figure:
 
 
 def _grafico_precio_vs_valoracion(
-    libros_unicos: pd.DataFrame, tablas: dict[str, pd.DataFrame]
+    libros_unicos: pd.DataFrame, tablas: TablasAnalisis
 ) -> plt.Figure:
     fig, ax = plt.subplots(figsize=(8, 5))
     sns.scatterplot(
@@ -161,7 +161,7 @@ def _grafico_precio_vs_valoracion(
         alpha=0.65,
         ax=ax,
     )
-    correlaciones = tablas["correlaciones"]
+    correlaciones = tablas.correlaciones
     fila = correlaciones[
         (correlaciones["variable_1"] == "valoracion")
         & (correlaciones["variable_2"] == "precio")
@@ -178,8 +178,8 @@ def _grafico_precio_vs_valoracion(
     return fig
 
 
-def _grafico_top_autores(tablas: dict[str, pd.DataFrame]) -> plt.Figure:
-    autores = tablas["autores_apariciones"].iloc[::-1]
+def _grafico_top_autores(tablas: TablasAnalisis) -> plt.Figure:
+    autores = tablas.autores_apariciones.iloc[::-1]
     fig, ax = plt.subplots(figsize=(8.5, 5))
     barras = ax.barh(autores["autor"], autores["apariciones"], color=CIAN)
     ax.bar_label(barras, padding=3, fontsize=9)
@@ -191,7 +191,7 @@ def _grafico_top_autores(tablas: dict[str, pd.DataFrame]) -> plt.Figure:
 
 
 def generar_graficos(
-    preparados: DatosPreparados, tablas: dict[str, pd.DataFrame]
+    preparados: DatosPreparados, tablas: TablasAnalisis
 ) -> list[Path]:
     """Configura el estilo, genera los 7 gráficos y devuelve sus rutas."""
     sns.set_theme(style="whitegrid", context="notebook")

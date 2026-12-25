@@ -128,7 +128,7 @@ def test_calcular_resumen_libros_unicos(preparados):
 def test_rankings_de_libros(preparados):
     tablas = calcular_analisis(preparados)
 
-    top_resenas = tablas["top_libros_resenas"]
+    top_resenas = tablas.top_libros_resenas
     assert len(top_resenas) == config.TOP_N
     assert top_resenas["titulo"].iloc[0] == "Where the Crawdads Sing"
     assert top_resenas["resenas"].iloc[0] == 87_841
@@ -138,7 +138,7 @@ def test_rankings_de_libros(preparados):
     assert fault["anio"] == 2014
     assert fault["precio"] == 10.0
 
-    top_valoracion = tablas["top_libros_valoracion"]
+    top_valoracion = tablas.top_libros_valoracion
     assert list(top_valoracion.columns) == [
         "titulo",
         "autor",
@@ -159,7 +159,7 @@ def test_rankings_de_libros(preparados):
 
 def test_autores_apariciones(preparados):
     tablas = calcular_analisis(preparados)
-    autores = tablas["autores_apariciones"]
+    autores = tablas.autores_apariciones
     assert list(autores["autor"]) == [
         "Jeff Kinney",
         "Gary Chapman",
@@ -179,7 +179,7 @@ def test_autores_apariciones(preparados):
 
 def test_autores_resenas(preparados):
     tablas = calcular_analisis(preparados)
-    autores = tablas["autores_resenas"]
+    autores = tablas.autores_resenas
     assert list(autores.columns) == [
         "autor",
         "apariciones",
@@ -209,7 +209,7 @@ def test_autores_resenas(preparados):
 
 def test_por_genero(preparados):
     tablas = calcular_analisis(preparados)
-    tabla = tablas["por_genero"]
+    tabla = tablas.por_genero
     assert list(tabla.columns) == [
         "genero",
         "porcentaje",
@@ -242,7 +242,7 @@ def test_por_genero(preparados):
 
 def test_por_anio_y_genero_por_anio(preparados):
     tablas = calcular_analisis(preparados)
-    por_anio = tablas["por_anio"]
+    por_anio = tablas.por_anio
     assert list(por_anio.columns) == [
         "anio",
         "apariciones",
@@ -259,7 +259,7 @@ def test_por_anio_y_genero_por_anio(preparados):
     assert valores.loc[2014, "apariciones"] == 48
     assert valores.drop(index=[2011, 2014])["apariciones"].eq(50).all()
 
-    genero_por_anio = tablas["genero_por_anio"]
+    genero_por_anio = tablas.genero_por_anio
     assert list(genero_por_anio.columns) == ["anio", "Ficción", "No ficción"]
     assert genero_por_anio["Ficción"].sum() == 238
     assert genero_por_anio["No ficción"].sum() == 309
@@ -269,7 +269,7 @@ def test_por_anio_y_genero_por_anio(preparados):
 
 def test_correlaciones(preparados):
     tablas = calcular_analisis(preparados)
-    correlaciones = tablas["correlaciones"]
+    correlaciones = tablas.correlaciones
     assert list(correlaciones.columns) == [
         "variable_1",
         "variable_2",
@@ -351,9 +351,9 @@ def test_desempates_de_rankings_son_deterministas():
         ]
     )
     tablas = calcular_analisis(preparar_datos(df))
-    assert list(tablas["autores_apariciones"]["autor"]) == ["Alfa", "Beta", "Zeta"]
-    assert list(tablas["autores_resenas"]["autor"]) == ["Alfa", "Zeta", "Beta"]
-    assert list(tablas["top_libros_resenas"]["titulo"]) == [
+    assert list(tablas.autores_apariciones["autor"]) == ["Alfa", "Beta", "Zeta"]
+    assert list(tablas.autores_resenas["autor"]) == ["Alfa", "Zeta", "Beta"]
+    assert list(tablas.top_libros_resenas["titulo"]) == [
         "Libro B",
         "Libro A",
         "Libro C",
