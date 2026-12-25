@@ -13,7 +13,7 @@ import pandas as pd
 import seaborn as sns
 
 from analisis_amazon import config
-from analisis_amazon.analisis import consolidar_apariciones, obtener_libros_unicos
+from analisis_amazon.analisis import DatosPreparados
 
 
 def acortar(texto: str, maximo: int = config.ACORTAR_TITULO_MAX) -> str:
@@ -22,7 +22,9 @@ def acortar(texto: str, maximo: int = config.ACORTAR_TITULO_MAX) -> str:
     return texto if len(texto) <= maximo else texto[: maximo - 1].rstrip() + "…"
 
 
-def generar_graficos(df: pd.DataFrame, tablas: dict[str, pd.DataFrame]) -> list[Path]:
+def generar_graficos(
+    preparados: DatosPreparados, tablas: dict[str, pd.DataFrame]
+) -> list[Path]:
     """Genera y guarda los gráficos del análisis."""
     sns.set_theme(style="whitegrid", context="notebook")
     plt.rcParams.update(
@@ -39,7 +41,7 @@ def generar_graficos(df: pd.DataFrame, tablas: dict[str, pd.DataFrame]) -> list[
     cian = config.COLORES["secundario"]
     naranja = config.COLORES["acento"]
     colores_genero = config.COLORES["genero"]
-    libros_unicos = obtener_libros_unicos(consolidar_apariciones(df))
+    libros_unicos = preparados.libros_unicos
     rutas: list[Path] = []
     config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 

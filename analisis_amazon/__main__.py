@@ -7,6 +7,7 @@ from analisis_amazon.analisis import (
     calcular_analisis,
     calcular_resumen,
     diagnostico,
+    preparar_datos,
 )
 from analisis_amazon.datos import cargar_datos, guardar_tabla, limpiar_salidas
 from analisis_amazon.graficos import generar_graficos
@@ -15,9 +16,10 @@ from analisis_amazon.reporte import generar_reporte
 
 def main() -> None:
     df = cargar_datos()
-    diagnostico_df, duplicados = diagnostico(df)
-    resumen = calcular_resumen(df)
-    tablas = calcular_analisis(df)
+    preparados = preparar_datos(df)
+    diagnostico_df, duplicados = diagnostico(preparados)
+    resumen = calcular_resumen(preparados)
+    tablas = calcular_analisis(preparados)
 
     limpiar_salidas()
 
@@ -34,8 +36,10 @@ def main() -> None:
     guardar_tabla(tablas["correlaciones"], "11_correlaciones.csv")
     guardar_tabla(tablas["precios_extremos"], "12_precios_extremos.csv")
 
-    graficos = generar_graficos(df, tablas)
-    reporte = generar_reporte(df, diagnostico_df, duplicados, resumen, tablas, graficos)
+    graficos = generar_graficos(preparados, tablas)
+    reporte = generar_reporte(
+        preparados, diagnostico_df, duplicados, resumen, tablas, graficos
+    )
 
     print(f"Análisis completado: {len(df)} registros, {len(graficos)} gráficos.")
     print(f"Informe: {reporte}")

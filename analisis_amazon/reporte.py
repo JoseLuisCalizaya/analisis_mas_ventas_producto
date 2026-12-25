@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from analisis_amazon import config
-from analisis_amazon.analisis import detectar_inconsistencias_entre_anios
+from analisis_amazon.analisis import DatosPreparados
 
 
 def numero_es(valor: float | int, decimales: int = 2) -> str:
@@ -70,7 +70,7 @@ def _valor_correlacion(
 
 
 def generar_reporte(
-    df: pd.DataFrame,
+    preparados: DatosPreparados,
     diagnostico_df: pd.DataFrame,
     duplicados: pd.DataFrame,
     resumen: pd.DataFrame,
@@ -80,6 +80,7 @@ def generar_reporte(
     """Escribe un informe Markdown con los resultados principales."""
     config.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     ruta = config.OUTPUT_DIR / "reporte.md"
+    df = preparados.df
 
     pearson_precio_rating = _valor_correlacion(
         tablas["correlaciones"], "precio", "valoracion", "pearson"
@@ -148,7 +149,7 @@ def generar_reporte(
     else:
         fuerza_correlaciones = "fuertes"
 
-    inconsistencias = detectar_inconsistencias_entre_anios(df)
+    inconsistencias = preparados.inconsistencias
     if inconsistencias.empty:
         texto_inconsistencias = (
             "- No se detectaron libros con reseñas o valoración distintas entre años."

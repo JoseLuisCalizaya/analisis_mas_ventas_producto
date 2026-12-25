@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 import pandas as pd
 from scipy import stats
 
@@ -51,15 +53,37 @@ def detectar_inconsistencias_entre_anios(df: pd.DataFrame) -> pd.DataFrame:
     ][["titulo", "autor"]].reset_index(drop=True)
 
 
-def diagnostico(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+@dataclass(frozen=True)
+class DatosPreparados:
+    """Dataset original junto con las unidades de análisis derivadas."""
+
+    df: pd.DataFrame
+    apariciones: pd.DataFrame
+    libros_unicos: pd.DataFrame
+    inconsistencias: pd.DataFrame
+
+
+def preparar_datos(df: pd.DataFrame) -> DatosPreparados:
+    """Calcula una sola vez las unidades de análisis derivadas."""
+    apariciones = consolidar_apariciones(df)
+    return DatosPreparados(
+        df=df,
+        apariciones=apariciones,
+        libros_unicos=obtener_libros_unicos(apariciones),
+        inconsistencias=detectar_inconsistencias_entre_anios(df),
+    )
+
+
+def diagnostico(preparados: DatosPreparados) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Devuelve métricas de calidad y las filas repetidas por título/autor/año."""
+    df = preparados.df
+    apariciones = preparados.apariciones
+    libros_unicos = preparados.libros_unicos
+    inconsistencias = preparados.inconsistencias
     duplicados = df[
         df.duplicated(subset=["titulo", "autor", "anio"], keep=False)
     ].sort_values(["titulo", "anio", "precio"])
-    apariciones = consolidar_apariciones(df)
-    libros_unicos = obtener_libros_unicos(apariciones)
     pares_duplicados = len(duplicados[["titulo", "autor", "anio"]].drop_duplicates())
-    inconsistencias = detectar_inconsistencias_entre_anios(df)
 
     metricas = pd.DataFrame(
         {
@@ -112,10 +136,11 @@ def diagnostico(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     return metricas, duplicados
 
 
-def calcular_resumen(df: pd.DataFrame) -> pd.DataFrame:
+def calcular_resumen(preparados: DatosPreparados) -> pd.DataFrame:
     """Métricas generales sobre libros únicos (última aparición)."""
-    apariciones = consolidar_apariciones(df)
-    libros = obtener_libros_unicos(apariciones)
+    df = preparados.df
+    apariciones = preparados.apariciones
+    libros = preparados.libros_unicos
     pagados = libros[libros["precio"] > 0]
 
     return pd.DataFrame(
@@ -349,10 +374,11 @@ def _calcular_correlaciones(libros_unicos: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(filas_correlacion)
 
 
-def calcular_analisis(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
+def calcular_analisis(preparados: DatosPreparados) -> dict[str, pd.DataFrame]:
     """Calcula las tablas de análisis por libros, autores, géneros y años."""
-    apariciones = consolidar_apariciones(df)
-    libros_unicos = obtener_libros_unicos(apariciones)
+    df = preparados.df
+    apariciones = preparados.apariciones
+    libros_unicos = preparados.libros_unicos
 
     top_libros_resenas, top_libros_valoracion = _calcular_ranking_libros(
         libros_unicos

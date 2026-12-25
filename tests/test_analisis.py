@@ -14,6 +14,7 @@ from analisis_amazon.analisis import (
     detectar_inconsistencias_entre_anios,
     diagnostico,
     obtener_libros_unicos,
+    preparar_datos,
 )
 
 
@@ -78,8 +79,16 @@ def test_obtener_libros_unicos(datos):
     assert fault["precio"].iloc[0] == 10
 
 
-def test_diagnostico(datos):
-    metricas, duplicados = diagnostico(datos)
+def test_preparar_datos(datos):
+    preparados = preparar_datos(datos)
+    assert preparados.df is datos
+    assert len(preparados.apariciones) == 547
+    assert len(preparados.libros_unicos) == 351
+    assert len(preparados.inconsistencias) == 1
+
+
+def test_diagnostico(preparados):
+    metricas, duplicados = diagnostico(preparados)
     valores = dict(zip(metricas["metrica"], metricas["valor"]))
     assert valores["Filas del CSV"] == 550
     assert valores["Apariciones consolidadas (libro-año)"] == 547
@@ -98,8 +107,8 @@ def test_detectar_inconsistencias_entre_anios(datos):
     assert inconsistencias["autor"].iloc[0] == "Stephen R. Covey"
 
 
-def test_calcular_resumen_libros_unicos(datos):
-    resumen = calcular_resumen(datos)
+def test_calcular_resumen_libros_unicos(preparados):
+    resumen = calcular_resumen(preparados)
     valores = dict(zip(resumen["metrica"], resumen["valor"]))
     assert valores["Filas del CSV"] == 550
     assert valores["Apariciones consolidadas (libro-año)"] == 547
@@ -116,8 +125,8 @@ def test_calcular_resumen_libros_unicos(datos):
     assert valores["Libros gratuitos (precio 0)"] == 8
 
 
-def test_rankings_de_libros(datos):
-    tablas = calcular_analisis(datos)
+def test_rankings_de_libros(preparados):
+    tablas = calcular_analisis(preparados)
 
     top_resenas = tablas["top_libros_resenas"]
     assert len(top_resenas) == config.TOP_N
@@ -148,8 +157,8 @@ def test_rankings_de_libros(datos):
     assert top_valoracion["valoracion_ponderada"].iloc[0] == pytest.approx(4.809, abs=0.001)
 
 
-def test_autores_apariciones(datos):
-    tablas = calcular_analisis(datos)
+def test_autores_apariciones(preparados):
+    tablas = calcular_analisis(preparados)
     autores = tablas["autores_apariciones"]
     assert list(autores["autor"]) == [
         "Jeff Kinney",
@@ -168,8 +177,8 @@ def test_autores_apariciones(datos):
     assert valores["J.K. Rowling"] == 8
 
 
-def test_autores_resenas(datos):
-    tablas = calcular_analisis(datos)
+def test_autores_resenas(preparados):
+    tablas = calcular_analisis(preparados)
     autores = tablas["autores_resenas"]
     assert list(autores.columns) == [
         "autor",
@@ -198,8 +207,8 @@ def test_autores_resenas(datos):
     assert autores["resenas_totales"].is_monotonic_decreasing
 
 
-def test_por_genero(datos):
-    tablas = calcular_analisis(datos)
+def test_por_genero(preparados):
+    tablas = calcular_analisis(preparados)
     tabla = tablas["por_genero"]
     assert list(tabla.columns) == [
         "genero",
@@ -231,8 +240,8 @@ def test_por_genero(datos):
     assert genero["resenas_totales"].sum() == 3_435_089
 
 
-def test_por_anio_y_genero_por_anio(datos):
-    tablas = calcular_analisis(datos)
+def test_por_anio_y_genero_por_anio(preparados):
+    tablas = calcular_analisis(preparados)
     por_anio = tablas["por_anio"]
     assert list(por_anio.columns) == [
         "anio",
@@ -258,8 +267,8 @@ def test_por_anio_y_genero_por_anio(datos):
     assert fila_2014["Ficción"] + fila_2014["No ficción"] == 48
 
 
-def test_correlaciones(datos):
-    tablas = calcular_analisis(datos)
+def test_correlaciones(preparados):
+    tablas = calcular_analisis(preparados)
     correlaciones = tablas["correlaciones"]
     assert list(correlaciones.columns) == [
         "variable_1",
@@ -279,7 +288,7 @@ def test_correlaciones(datos):
         ("resenas", "anio"),
         ("precio", "anio"),
     }
-    libros = obtener_libros_unicos(consolidar_apariciones(datos))
+    libros = preparados.libros_unicos
     columnas = ["valoracion", "resenas", "precio", "anio"]
     esperado_pearson = libros[columnas].corr().round(3)
     esperado_spearman = libros[columnas].corr(method="spearman").round(3)
@@ -341,7 +350,7 @@ def test_desempates_de_rankings_son_deterministas():
             },
         ]
     )
-    tablas = calcular_analisis(df)
+    tablas = calcular_analisis(preparar_datos(df))
     assert list(tablas["autores_apariciones"]["autor"]) == ["Alfa", "Beta", "Zeta"]
     assert list(tablas["autores_resenas"]["autor"]) == ["Alfa", "Zeta", "Beta"]
     assert list(tablas["top_libros_resenas"]["titulo"]) == [
