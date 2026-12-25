@@ -16,7 +16,7 @@ from analisis_amazon import config
 from analisis_amazon.analisis import consolidar_apariciones, obtener_libros_unicos
 
 
-def acortar(texto: str, maximo: int = 42) -> str:
+def acortar(texto: str, maximo: int = config.ACORTAR_TITULO_MAX) -> str:
     """Acorta un título para que quepa en un gráfico."""
     texto = str(texto)
     return texto if len(texto) <= maximo else texto[: maximo - 1].rstrip() + "…"
@@ -35,17 +35,17 @@ def generar_graficos(df: pd.DataFrame, tablas: dict[str, pd.DataFrame]) -> list[
             "font.size": 10,
         }
     )
-    azul = "#0369a1"
-    cian = "#0891b2"
-    naranja = "#d97706"
-    colores_genero = {"Ficción": azul, "No ficción": naranja}
+    azul = config.COLORES["principal"]
+    cian = config.COLORES["secundario"]
+    naranja = config.COLORES["acento"]
+    colores_genero = config.COLORES["genero"]
     libros_unicos = obtener_libros_unicos(consolidar_apariciones(df))
     rutas: list[Path] = []
     config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
     def guardar(fig: plt.Figure, nombre: str) -> None:
         ruta = config.FIGURES_DIR / nombre
-        fig.savefig(ruta, dpi=150, bbox_inches="tight")
+        fig.savefig(ruta, dpi=config.DPI_GRAFICOS, bbox_inches="tight")
         plt.close(fig)
         rutas.append(ruta)
 
@@ -57,7 +57,13 @@ def generar_graficos(df: pd.DataFrame, tablas: dict[str, pd.DataFrame]) -> list[
         top_libros["resenas"] / 1000,
         color=azul,
     )
-    ax.bar_label(barras, fmt="%.1f mil", padding=3, fontsize=8, color="#334155")
+    ax.bar_label(
+        barras,
+        fmt="%.1f mil",
+        padding=3,
+        fontsize=8,
+        color=config.COLORES["etiqueta"],
+    )
     ax.set_title("Top 10 libros por número de reseñas")
     ax.set_xlabel("Reseñas (miles)")
     ax.set_ylabel("")
@@ -66,7 +72,7 @@ def generar_graficos(df: pd.DataFrame, tablas: dict[str, pd.DataFrame]) -> list[
 
     # 2. Distribución de precios (libros únicos)
     fig, ax = plt.subplots(figsize=(8, 4.8))
-    sns.histplot(libros_unicos["precio"], bins=24, color=cian, ax=ax)
+    sns.histplot(libros_unicos["precio"], bins=config.BINS_PRECIO, color=cian, ax=ax)
     media = libros_unicos["precio"].mean()
     mediana = libros_unicos["precio"].median()
     ax.axvline(media, color=naranja, linestyle="--", linewidth=2, label=f"Media: ${media:.2f}")
@@ -119,7 +125,7 @@ def generar_graficos(df: pd.DataFrame, tablas: dict[str, pd.DataFrame]) -> list[
     ax2.set_xlabel("Año")
     ax2.set_ylabel("Valoración media (1–5)")
     ax2.set_xticks(por_anio["anio"])
-    ax2.set_ylim(4.45, 4.8)
+    ax2.set_ylim(*config.YLIM_VALORACION)
     fig.tight_layout()
     guardar(fig, "04_evolucion_anual.png")
 

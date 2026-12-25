@@ -9,26 +9,16 @@ import pandas as pd
 
 from analisis_amazon import config
 
-ALIAS_AUTORES = {
-    "J. K. Rowling": "J.K. Rowling",
-    "George R.R. Martin": "George R. R. Martin",
-}
-
 
 def _limpiar_texto(serie: pd.Series) -> pd.Series:
     """Normaliza Unicode, corrige caracteres de control y colapsa espacios.
 
     Conserva los valores ausentes como ``pd.NA`` para que ``validar_datos`` los detecte.
     """
-    return (
-        serie.astype("string")
-        .str.normalize("NFKC")
-        # U+0085 (dos autores) y U+0092 (un título) son artefactos del CSV original.
-        .str.replace("\x85", "…", regex=False)
-        .str.replace("\x92", "’", regex=False)
-        .str.replace(r"\s+", " ", regex=True)
-        .str.strip()
-    )
+    resultado = serie.astype("string").str.normalize("NFKC")
+    for origen, destino in config.REEMPLAZOS_TEXTO.items():
+        resultado = resultado.str.replace(origen, destino, regex=False)
+    return resultado.str.replace(r"\s+", " ", regex=True).str.strip()
 
 
 def validar_datos(df: pd.DataFrame) -> None:
@@ -41,18 +31,25 @@ def validar_datos(df: pd.DataFrame) -> None:
             f"{columna}={int(cantidad)}" for columna, cantidad in nulos.items() if cantidad > 0
         )
         errores.append(f"hay valores nulos ({detalle})")
-    if not df["valoracion"].dropna().between(1, 5).all():
-        errores.append("valoracion fuera del rango 1–5")
-    if not (df["precio"].dropna() >= 0).all():
+    if (
+        not df["valoracion"]
+        .dropna()
+        .between(config.VALORACION_MIN, config.VALORACION_MAX)
+        .all()
+    ):
+        errores.append(
+            f"valoracion fuera del rango {config.VALORACION_MIN}–{config.VALORACION_MAX}"
+        )
+    if not (df["precio"].dropna() >= config.PRECIO_MIN).all():
         errores.append("precio negativo")
-    if not (df["resenas"].dropna() > 0).all():
+    if not (df["resenas"].dropna() >= config.RESENAS_MIN).all():
         errores.append("resenas debe ser mayor que 0")
     generos_validos = set(config.GENEROS_ES.values())
     generos_invalidos = sorted(set(df["genero"].dropna()) - generos_validos)
     if generos_invalidos:
         errores.append(f"géneros no permitidos: {', '.join(map(str, generos_invalidos))}")
-    if not df["anio"].dropna().between(2009, 2019).all():
-        errores.append("anio fuera del rango 2009–2019")
+    if not df["anio"].dropna().between(config.ANIO_MIN, config.ANIO_MAX).all():
+        errores.append(f"anio fuera del rango {config.ANIO_MIN}–{config.ANIO_MAX}")
 
     if errores:
         raise ValueError("Datos inválidos: " + "; ".join(errores))
@@ -73,12 +70,11 @@ def cargar_datos(ruta: Path | None = None) -> pd.DataFrame:
     df = pd.read_csv(ruta)
     df = df.rename(columns=config.RENOMBRAR_COLUMNAS)
 
-    columnas_esperadas = ["titulo", "autor", "valoracion", "resenas", "precio", "anio", "genero"]
-    faltantes = [col for col in columnas_esperadas if col not in df.columns]
+    faltantes = [col for col in config.COLUMNAS_ESPERADAS if col not in df.columns]
     if faltantes:
         raise ValueError(f"Faltan columnas en el CSV: {', '.join(faltantes)}")
 
-    df["autor"] = _limpiar_texto(df["autor"]).replace(ALIAS_AUTORES)
+    df["autor"] = _limpiar_texto(df["autor"]).replace(config.ALIAS_AUTORES)
     df["titulo"] = _limpiar_texto(df["titulo"])
     genero_original = df["genero"].astype("string").str.strip()
     df["genero"] = genero_original.map(config.GENEROS_ES).fillna(genero_original)
@@ -87,7 +83,7 @@ def cargar_datos(ruta: Path | None = None) -> pd.DataFrame:
     df["precio"] = pd.to_numeric(df["precio"], errors="coerce")
     df["anio"] = pd.to_numeric(df["anio"], errors="coerce").astype("Int64")
 
-    resultado = df[columnas_esperadas]
+    resultado = df[config.COLUMNAS_ESPERADAS]
     validar_datos(resultado)
     return resultado
 
