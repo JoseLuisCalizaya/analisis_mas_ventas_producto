@@ -37,9 +37,10 @@ analisis_mas_ventas_producto/
 │   └── __main__.py         # punto de entrada: python3 -m analisis_amazon
 ├── data/                   # CSV de entrada
 ├── output/                 # salidas generadas (informe, 12 CSV y 7 PNG)
-├── tests/                  # pruebas de invariantes
+├── tests/                  # pruebas de datos, análisis y salidas
 ├── .github/workflows/      # CI: ejecuta el análisis y los tests
 ├── LICENSE                 # licencia MIT
+├── pyproject.toml          # configuración de pytest
 ├── README.md
 └── requirements.txt
 ```
