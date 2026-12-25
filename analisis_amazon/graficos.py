@@ -15,6 +15,12 @@ import seaborn as sns
 from analisis_amazon import config
 from analisis_amazon.analisis import DatosPreparados
 
+AZUL = config.COLORES["principal"]
+CIAN = config.COLORES["secundario"]
+NARANJA = config.COLORES["acento"]
+COLOR_ETIQUETA = config.COLORES["etiqueta"]
+COLORES_GENERO = config.COLORES["genero"]
+
 
 def acortar(texto: str, maximo: int = config.ACORTAR_TITULO_MAX) -> str:
     """Acorta un título para que quepa en un gráfico."""
@@ -22,76 +28,57 @@ def acortar(texto: str, maximo: int = config.ACORTAR_TITULO_MAX) -> str:
     return texto if len(texto) <= maximo else texto[: maximo - 1].rstrip() + "…"
 
 
-def generar_graficos(
-    preparados: DatosPreparados, tablas: dict[str, pd.DataFrame]
-) -> list[Path]:
-    """Genera y guarda los gráficos del análisis."""
-    sns.set_theme(style="whitegrid", context="notebook")
-    plt.rcParams.update(
-        {
-            "figure.facecolor": "white",
-            "axes.facecolor": "white",
-            "axes.titlesize": 13,
-            "axes.titleweight": "bold",
-            "axes.labelsize": 10,
-            "font.size": 10,
-        }
-    )
-    azul = config.COLORES["principal"]
-    cian = config.COLORES["secundario"]
-    naranja = config.COLORES["acento"]
-    colores_genero = config.COLORES["genero"]
-    libros_unicos = preparados.libros_unicos
-    rutas: list[Path] = []
-    config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+def _guardar_figura(fig: plt.Figure, nombre: str, rutas: list[Path]) -> None:
+    """Guarda una figura PNG en output/graficos y registra su ruta."""
+    ruta = config.FIGURES_DIR / nombre
+    fig.savefig(ruta, dpi=config.DPI_GRAFICOS, bbox_inches="tight")
+    plt.close(fig)
+    rutas.append(ruta)
 
-    def guardar(fig: plt.Figure, nombre: str) -> None:
-        ruta = config.FIGURES_DIR / nombre
-        fig.savefig(ruta, dpi=config.DPI_GRAFICOS, bbox_inches="tight")
-        plt.close(fig)
-        rutas.append(ruta)
 
-    # 1. Top libros por reseñas
+def _grafico_top_libros_resenas(tablas: dict[str, pd.DataFrame]) -> plt.Figure:
     top_libros = tablas["top_libros_resenas"].iloc[::-1]
     fig, ax = plt.subplots(figsize=(9, 5.2))
     barras = ax.barh(
         [acortar(t, 38) for t in top_libros["titulo"]],
         top_libros["resenas"] / 1000,
-        color=azul,
+        color=AZUL,
     )
     ax.bar_label(
         barras,
         fmt="%.1f mil",
         padding=3,
         fontsize=8,
-        color=config.COLORES["etiqueta"],
+        color=COLOR_ETIQUETA,
     )
     ax.set_title("Top 10 libros por número de reseñas")
     ax.set_xlabel("Reseñas (miles)")
     ax.set_ylabel("")
     ax.margins(x=0.16)
-    guardar(fig, "01_top_libros_resenas.png")
+    return fig
 
-    # 2. Distribución de precios (libros únicos)
+
+def _grafico_distribucion_precios(libros_unicos: pd.DataFrame) -> plt.Figure:
     fig, ax = plt.subplots(figsize=(8, 4.8))
-    sns.histplot(libros_unicos["precio"], bins=config.BINS_PRECIO, color=cian, ax=ax)
+    sns.histplot(libros_unicos["precio"], bins=config.BINS_PRECIO, color=CIAN, ax=ax)
     media = libros_unicos["precio"].mean()
     mediana = libros_unicos["precio"].median()
-    ax.axvline(media, color=naranja, linestyle="--", linewidth=2, label=f"Media: ${media:.2f}")
-    ax.axvline(mediana, color=azul, linestyle="-", linewidth=2, label=f"Mediana: ${mediana:.2f}")
+    ax.axvline(media, color=NARANJA, linestyle="--", linewidth=2, label=f"Media: ${media:.2f}")
+    ax.axvline(mediana, color=AZUL, linestyle="-", linewidth=2, label=f"Mediana: ${mediana:.2f}")
     ax.set_title("Distribución de precios de los libros únicos")
     ax.set_xlabel("Precio (USD)")
     ax.set_ylabel("Frecuencia")
     ax.legend(frameon=False)
-    guardar(fig, "02_distribucion_precios.png")
+    return fig
 
-    # 3. Precio por género (libros únicos)
+
+def _grafico_precio_por_genero(libros_unicos: pd.DataFrame) -> plt.Figure:
     fig, ax = plt.subplots(figsize=(7.5, 4.8))
     sns.boxplot(
         data=libros_unicos,
         x="genero",
         y="precio",
-        palette=colores_genero,
+        palette=COLORES_GENERO,
         hue="genero",
         legend=False,
         ax=ax,
@@ -99,16 +86,17 @@ def generar_graficos(
     ax.set_title("Precio por género (libros únicos)")
     ax.set_xlabel("")
     ax.set_ylabel("Precio (USD)")
-    guardar(fig, "03_precio_por_genero.png")
+    return fig
 
-    # 4. Evolución anual de precio y valoración
+
+def _grafico_evolucion_anual(tablas: dict[str, pd.DataFrame]) -> plt.Figure:
     por_anio = tablas["por_anio"]
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 4.5))
     ax1.plot(
         por_anio["anio"],
         por_anio["precio_medio"],
         marker="o",
-        color=azul,
+        color=AZUL,
         linewidth=2,
     )
     ax1.set_title("Precio medio por año")
@@ -120,7 +108,7 @@ def generar_graficos(
         por_anio["anio"],
         por_anio["valoracion_media"],
         marker="o",
-        color=naranja,
+        color=NARANJA,
         linewidth=2,
     )
     ax2.set_title("Valoración media por año")
@@ -129,9 +117,10 @@ def generar_graficos(
     ax2.set_xticks(por_anio["anio"])
     ax2.set_ylim(*config.YLIM_VALORACION)
     fig.tight_layout()
-    guardar(fig, "04_evolucion_anual.png")
+    return fig
 
-    # 5. Comparativa por género
+
+def _grafico_comparativa_generos(tablas: dict[str, pd.DataFrame]) -> plt.Figure:
     por_genero = tablas["por_genero"]
     fig, ejes = plt.subplots(1, 3, figsize=(12, 4))
     for ax, columna, titulo, ylabel in [
@@ -142,25 +131,33 @@ def generar_graficos(
         barras = ax.bar(
             por_genero["genero"],
             por_genero[columna],
-            color=[colores_genero[g] for g in por_genero["genero"]],
+            color=[COLORES_GENERO[g] for g in por_genero["genero"]],
         )
-        ax.bar_label(barras, fmt="%.1f" if columna != "apariciones" else "%.0f", padding=3, fontsize=8)
+        ax.bar_label(
+            barras,
+            fmt="%.1f" if columna != "apariciones" else "%.0f",
+            padding=3,
+            fontsize=8,
+        )
         ax.set_title(titulo)
         ax.set_xlabel("")
         ax.set_ylabel(ylabel)
         ax.margins(y=0.15)
     fig.suptitle("Comparativa Ficción vs No ficción", fontweight="bold", y=1.03)
     fig.tight_layout()
-    guardar(fig, "05_comparativa_generos.png")
+    return fig
 
-    # 6. Relación precio-valoración (libros únicos)
+
+def _grafico_precio_vs_valoracion(
+    libros_unicos: pd.DataFrame, tablas: dict[str, pd.DataFrame]
+) -> plt.Figure:
     fig, ax = plt.subplots(figsize=(8, 5))
     sns.scatterplot(
         data=libros_unicos,
         x="precio",
         y="valoracion",
         hue="genero",
-        palette=colores_genero,
+        palette=COLORES_GENERO,
         alpha=0.65,
         ax=ax,
     )
@@ -178,17 +175,59 @@ def generar_graficos(
     ax.set_xlabel("Precio (USD)")
     ax.set_ylabel("Valoración media")
     ax.legend(title="Género", frameon=False)
-    guardar(fig, "06_precio_vs_valoracion.png")
+    return fig
 
-    # 7. Autores con más apariciones
+
+def _grafico_top_autores(tablas: dict[str, pd.DataFrame]) -> plt.Figure:
     autores = tablas["autores_apariciones"].iloc[::-1]
     fig, ax = plt.subplots(figsize=(8.5, 5))
-    barras = ax.barh(autores["autor"], autores["apariciones"], color=cian)
+    barras = ax.barh(autores["autor"], autores["apariciones"], color=CIAN)
     ax.bar_label(barras, padding=3, fontsize=9)
     ax.set_title("Autores con más apariciones en el top 50")
     ax.set_xlabel("Apariciones (2009–2019)")
     ax.set_ylabel("")
     ax.margins(x=0.15)
-    guardar(fig, "07_top_autores.png")
+    return fig
 
+
+def generar_graficos(
+    preparados: DatosPreparados, tablas: dict[str, pd.DataFrame]
+) -> list[Path]:
+    """Configura el estilo, genera los 7 gráficos y devuelve sus rutas."""
+    sns.set_theme(style="whitegrid", context="notebook")
+    plt.rcParams.update(
+        {
+            "figure.facecolor": "white",
+            "axes.facecolor": "white",
+            "axes.titlesize": 13,
+            "axes.titleweight": "bold",
+            "axes.labelsize": 10,
+            "font.size": 10,
+        }
+    )
+    libros_unicos = preparados.libros_unicos
+    rutas: list[Path] = []
+    config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+
+    _guardar_figura(
+        _grafico_top_libros_resenas(tablas), "01_top_libros_resenas.png", rutas
+    )
+    _guardar_figura(
+        _grafico_distribucion_precios(libros_unicos), "02_distribucion_precios.png", rutas
+    )
+    _guardar_figura(
+        _grafico_precio_por_genero(libros_unicos), "03_precio_por_genero.png", rutas
+    )
+    _guardar_figura(
+        _grafico_evolucion_anual(tablas), "04_evolucion_anual.png", rutas
+    )
+    _guardar_figura(
+        _grafico_comparativa_generos(tablas), "05_comparativa_generos.png", rutas
+    )
+    _guardar_figura(
+        _grafico_precio_vs_valoracion(libros_unicos, tablas),
+        "06_precio_vs_valoracion.png",
+        rutas,
+    )
+    _guardar_figura(_grafico_top_autores(tablas), "07_top_autores.png", rutas)
     return rutas

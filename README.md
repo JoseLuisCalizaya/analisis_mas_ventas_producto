@@ -33,11 +33,11 @@ python3 -m pytest
 
 ```text
 analisis_mas_ventas_producto/
-├── analisis_amazon/        # paquete: config, datos, análisis, gráficos y reporte
+├── analisis_amazon/        # paquete: config, datos, formato, análisis, gráficos y reporte
 │   └── __main__.py         # punto de entrada: python3 -m analisis_amazon
 ├── data/                   # CSV de entrada
 ├── output/                 # salidas generadas (informe, 12 CSV y 7 PNG)
-├── tests/                  # pruebas de datos, análisis y salidas
+├── tests/                  # pruebas de datos, análisis, formato y salidas
 ├── .github/workflows/      # CI: ejecuta el análisis y los tests
 ├── LICENSE                 # licencia MIT
 ├── pyproject.toml          # configuración de pytest
