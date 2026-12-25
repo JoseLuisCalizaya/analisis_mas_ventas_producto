@@ -88,16 +88,18 @@ def cargar_datos(ruta: Path | None = None) -> pd.DataFrame:
     return resultado
 
 
-def guardar_tabla(df: pd.DataFrame, nombre: str, index: bool = False) -> Path:
-    """Guarda una tabla en CSV dentro de output/tablas/."""
-    config.TABLES_DIR.mkdir(parents=True, exist_ok=True)
-    ruta = config.TABLES_DIR / nombre
+def guardar_tabla(
+    df: pd.DataFrame, nombre: str, directorio: Path, index: bool = False
+) -> Path:
+    """Guarda una tabla en CSV dentro del directorio de tablas indicado."""
+    directorio.mkdir(parents=True, exist_ok=True)
+    ruta = directorio / nombre
     df.to_csv(ruta, index=index, encoding="utf-8")
     return ruta
 
 
-def limpiar_salidas() -> None:
+def limpiar_salidas(tables_dir: Path, figures_dir: Path) -> None:
     """Vacía las carpetas de tablas y gráficos para evitar archivos huérfanos."""
-    for directorio in (config.TABLES_DIR, config.FIGURES_DIR):
+    for directorio in (tables_dir, figures_dir):
         if directorio.exists():
             shutil.rmtree(directorio)

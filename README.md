@@ -23,7 +23,13 @@ python3 -m pip install -r requirements.txt
 python3 -m analisis_amazon
 ```
 
-El comando `python3 -m analisis_amazon` regenera todas las salidas en `output/` e imprime las rutas del informe, las tablas y los gráficos. Para ejecutar las pruebas:
+El comando `python3 -m analisis_amazon` regenera todas las salidas en `output/` e imprime las rutas del informe, las tablas y los gráficos. Opcionalmente se pueden indicar otras rutas de entrada y salida:
+
+```bash
+python3 -m analisis_amazon --data ruta/libros.csv --output ruta/salidas
+```
+
+Para ejecutar las pruebas:
 
 ```bash
 python3 -m pytest

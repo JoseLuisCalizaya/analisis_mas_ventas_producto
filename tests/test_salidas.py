@@ -6,17 +6,13 @@ from analisis_amazon import config
 from analisis_amazon.__main__ import main
 
 
-def test_generacion_de_artefactos(tmp_path, monkeypatch):
-    """Ejecuta el flujo completo en un directorio temporal y cuenta las salidas."""
+def test_generacion_de_artefactos(tmp_path):
+    """Ejecuta el flujo completo vía CLI en un directorio temporal."""
     output = tmp_path / "output"
+    main(["--data", str(config.DATA_PATH), "--output", str(output)])
+
     tablas = output / "tablas"
     graficos = output / "graficos"
-    monkeypatch.setattr(config, "OUTPUT_DIR", output)
-    monkeypatch.setattr(config, "TABLES_DIR", tablas)
-    monkeypatch.setattr(config, "FIGURES_DIR", graficos)
-
-    main()
-
     assert (output / "reporte.md").is_file()
     assert len(list(tablas.glob("*.csv"))) == 12
     assert len(list(graficos.glob("*.png"))) == 7

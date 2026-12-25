@@ -5,7 +5,6 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from analisis_amazon import config
 from analisis_amazon.datos import cargar_datos, limpiar_salidas, validar_datos
 
 
@@ -131,15 +130,13 @@ def test_cargar_datos_columnas_faltantes(tmp_path):
         cargar_datos(ruta)
 
 
-def test_limpiar_salidas_elimina_archivos_huerfanos(tmp_path, monkeypatch):
+def test_limpiar_salidas_elimina_archivos_huerfanos(tmp_path):
     tablas = tmp_path / "tablas"
     graficos = tmp_path / "graficos"
     tablas.mkdir()
     graficos.mkdir()
     (tablas / "huerfano.csv").write_text("dato", encoding="utf-8")
     (graficos / "huerfano.png").write_bytes(b"png")
-    monkeypatch.setattr(config, "TABLES_DIR", tablas)
-    monkeypatch.setattr(config, "FIGURES_DIR", graficos)
-    limpiar_salidas()
+    limpiar_salidas(tablas, graficos)
     assert not tablas.exists()
     assert not graficos.exists()

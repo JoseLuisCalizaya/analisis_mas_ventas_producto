@@ -28,9 +28,11 @@ def acortar(texto: str, maximo: int = config.ACORTAR_TITULO_MAX) -> str:
     return texto if len(texto) <= maximo else texto[: maximo - 1].rstrip() + "…"
 
 
-def _guardar_figura(fig: plt.Figure, nombre: str, rutas: list[Path]) -> None:
-    """Guarda una figura PNG en output/graficos y registra su ruta."""
-    ruta = config.FIGURES_DIR / nombre
+def _guardar_figura(
+    fig: plt.Figure, nombre: str, figures_dir: Path, rutas: list[Path]
+) -> None:
+    """Guarda una figura PNG en el directorio de gráficos y registra su ruta."""
+    ruta = figures_dir / nombre
     fig.savefig(ruta, dpi=config.DPI_GRAFICOS, bbox_inches="tight")
     plt.close(fig)
     rutas.append(ruta)
@@ -191,7 +193,7 @@ def _grafico_top_autores(tablas: TablasAnalisis) -> plt.Figure:
 
 
 def generar_graficos(
-    preparados: DatosPreparados, tablas: TablasAnalisis
+    preparados: DatosPreparados, tablas: TablasAnalisis, figures_dir: Path
 ) -> list[Path]:
     """Configura el estilo, genera los 7 gráficos y devuelve sus rutas."""
     sns.set_theme(style="whitegrid", context="notebook")
@@ -207,27 +209,48 @@ def generar_graficos(
     )
     libros_unicos = preparados.libros_unicos
     rutas: list[Path] = []
-    config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    figures_dir.mkdir(parents=True, exist_ok=True)
 
     _guardar_figura(
-        _grafico_top_libros_resenas(tablas), "01_top_libros_resenas.png", rutas
+        _grafico_top_libros_resenas(tablas),
+        "01_top_libros_resenas.png",
+        figures_dir,
+        rutas,
     )
     _guardar_figura(
-        _grafico_distribucion_precios(libros_unicos), "02_distribucion_precios.png", rutas
+        _grafico_distribucion_precios(libros_unicos),
+        "02_distribucion_precios.png",
+        figures_dir,
+        rutas,
     )
     _guardar_figura(
-        _grafico_precio_por_genero(libros_unicos), "03_precio_por_genero.png", rutas
+        _grafico_precio_por_genero(libros_unicos),
+        "03_precio_por_genero.png",
+        figures_dir,
+        rutas,
     )
     _guardar_figura(
-        _grafico_evolucion_anual(tablas), "04_evolucion_anual.png", rutas
+        _grafico_evolucion_anual(tablas),
+        "04_evolucion_anual.png",
+        figures_dir,
+        rutas,
     )
     _guardar_figura(
-        _grafico_comparativa_generos(tablas), "05_comparativa_generos.png", rutas
+        _grafico_comparativa_generos(tablas),
+        "05_comparativa_generos.png",
+        figures_dir,
+        rutas,
     )
     _guardar_figura(
         _grafico_precio_vs_valoracion(libros_unicos, tablas),
         "06_precio_vs_valoracion.png",
+        figures_dir,
         rutas,
     )
-    _guardar_figura(_grafico_top_autores(tablas), "07_top_autores.png", rutas)
+    _guardar_figura(
+        _grafico_top_autores(tablas),
+        "07_top_autores.png",
+        figures_dir,
+        rutas,
+    )
     return rutas

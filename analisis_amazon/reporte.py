@@ -18,10 +18,11 @@ def generar_reporte(
     resumen: pd.DataFrame,
     tablas: TablasAnalisis,
     graficos: list[Path],
+    output_dir: Path,
 ) -> Path:
     """Escribe un informe Markdown con los resultados principales."""
-    config.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    ruta = config.OUTPUT_DIR / "reporte.md"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    ruta = output_dir / "reporte.md"
     df = preparados.df
 
     pearson_precio_rating = valor_correlacion(

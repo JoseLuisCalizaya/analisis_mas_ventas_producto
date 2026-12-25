@@ -7,8 +7,6 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parents[1]
 DATA_PATH = BASE_DIR / "data" / "amazon_bestsellers.csv"
 OUTPUT_DIR = BASE_DIR / "output"
-TABLES_DIR = OUTPUT_DIR / "tablas"
-FIGURES_DIR = OUTPUT_DIR / "graficos"
 
 RENOMBRAR_COLUMNAS = {
     "Name": "titulo",
